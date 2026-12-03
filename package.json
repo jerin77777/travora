@@ -1,0 +1,11 @@
+{
+  "name": "travora-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/seed-runner.js",
+    "telemetry": "node scripts/telemetry-server.js",
+    "deploy": "pnpm --dir dashboard run deploy",
+    "build:dashboard": "pnpm --dir dashboard run build"
+  }
+}

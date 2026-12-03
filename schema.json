@@ -1,0 +1,720 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TravoraFirebaseSchema",
+  "description": "Firestore & Realtime Database schema definition and data models for Travora Fleet & Tour Management System",
+  "type": "object",
+  "version": "1.0.0",
+  "required": [
+    "vehicles",
+    "drivers",
+    "tours",
+    "maintenance",
+    "fuelLogs"
+  ],
+  "properties": {
+    "vehicles": {
+      "type": "object",
+      "description": "Collection of commercial passenger and tour fleet vehicles",
+      "additionalProperties": {
+        "$ref": "#/$defs/Vehicle"
+      }
+    },
+    "drivers": {
+      "type": "object",
+      "description": "Collection of registered fleet drivers, chauffeurs, and tour guides",
+      "additionalProperties": {
+        "$ref": "#/$defs/Driver"
+      }
+    },
+    "tours": {
+      "type": "object",
+      "description": "Collection of scheduled, active, and completed passenger tours and transfers",
+      "additionalProperties": {
+        "$ref": "#/$defs/TripTour"
+      }
+    },
+    "maintenance": {
+      "type": "object",
+      "description": "Collection of vehicle maintenance schedules, repairs, and inspections",
+      "additionalProperties": {
+        "$ref": "#/$defs/MaintenanceItem"
+      }
+    },
+    "fuelLogs": {
+      "type": "object",
+      "description": "Collection of refuel records, receipts, and fuel cost logs",
+      "additionalProperties": {
+        "$ref": "#/$defs/FuelLog"
+      }
+    },
+    "inspections": {
+      "type": "object",
+      "description": "Collection of daily pre-trip and post-trip driver safety checklists",
+      "additionalProperties": {
+        "$ref": "#/$defs/VehicleInspection"
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "description": "Realtime GPS coordinates, speed, and status telemetry per vehicle",
+      "additionalProperties": {
+        "$ref": "#/$defs/Telemetry"
+      }
+    },
+    "alerts": {
+      "type": "object",
+      "description": "Emergency SOS notifications, critical vehicle warnings, and delays",
+      "additionalProperties": {
+        "$ref": "#/$defs/SystemAlert"
+      }
+    },
+    "users": {
+      "type": "object",
+      "description": "System user profiles and role-based permissions (Admin, Dispatcher, Driver)",
+      "additionalProperties": {
+        "$ref": "#/$defs/UserProfile"
+      }
+    }
+  },
+  "$defs": {
+    "Vehicle": {
+      "type": "object",
+      "description": "Represents an individual vehicle in the fleet",
+      "required": [
+        "id",
+        "plate",
+        "make",
+        "model",
+        "category",
+        "year",
+        "fuelType",
+        "status",
+        "odometer",
+        "nextService",
+        "seats",
+        "fuelLevel",
+        "currentLocation",
+        "healthScore",
+        "insuranceExpiry"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the vehicle (e.g., 'veh-1' or Firestore Document ID)"
+        },
+        "plate": {
+          "type": "string",
+          "description": "License registration plate number (e.g., 'B-MK 4821')"
+        },
+        "make": {
+          "type": "string",
+          "description": "Manufacturer brand (e.g., 'Mercedes-Benz', 'MAN', 'Volvo')"
+        },
+        "model": {
+          "type": "string",
+          "description": "Vehicle model specification (e.g., 'Sprinter 319 VIP')"
+        },
+        "category": {
+          "type": "string",
+          "description": "Operational vehicle category (e.g., 'VIP Luxury Tourer', 'Coach', 'Minibus')"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1990,
+          "maximum": 2035,
+          "description": "Year of manufacture"
+        },
+        "fuelType": {
+          "type": "string",
+          "enum": ["Diesel", "Electric", "Hybrid", "Petrol"],
+          "description": "Fuel or powertrain type"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "In service", "Unavailable", "On Tour"],
+          "description": "Current operational status of the vehicle"
+        },
+        "assignedDriverId": {
+          "type": ["string", "null"],
+          "description": "ID of driver currently assigned to this vehicle, or null if unassigned"
+        },
+        "assignedDriverName": {
+          "type": "string",
+          "description": "Name of the assigned driver, or 'Unassigned'"
+        },
+        "odometer": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Current mileage in kilometers"
+        },
+        "nextService": {
+          "type": "string",
+          "description": "Next scheduled maintenance date (e.g., '2025-06-15' or '15 Jun 2025')"
+        },
+        "seats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Passenger seating capacity"
+        },
+        "fuelLevel": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Current tank or battery level as a percentage (0-100)"
+        },
+        "currentLocation": {
+          "type": "string",
+          "description": "Human-readable current address or landmark location"
+        },
+        "geoPoint": {
+          "type": "object",
+          "description": "Firestore GeoPoint coordinate representation",
+          "properties": {
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+          }
+        },
+        "currentTour": {
+          "type": "string",
+          "description": "Name or title of the currently assigned tour/mission"
+        },
+        "healthScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Overall vehicle health rating percentage based on telematics"
+        },
+        "insuranceExpiry": {
+          "type": "string",
+          "description": "Expiration date of insurance policy"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Dispatch or maintenance notes regarding vehicle features or issues"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp or Firestore ServerTimestamp when created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp or Firestore ServerTimestamp when last updated"
+        }
+      }
+    },
+    "Driver": {
+      "type": "object",
+      "description": "Driver profile and licensing record",
+      "required": [
+        "id",
+        "name",
+        "initials",
+        "avatarBg",
+        "phone",
+        "email",
+        "licenseNumber",
+        "licenseCategory",
+        "status",
+        "rating",
+        "completedTours",
+        "joinedDate"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Driver identifier (e.g., 'drv-1' or Firebase Auth UID)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full legal name of the driver"
+        },
+        "initials": {
+          "type": "string",
+          "description": "Two-letter initials for avatar badge (e.g., 'LB')"
+        },
+        "avatarBg": {
+          "type": "string",
+          "description": "Hex color code for the driver UI badge (e.g., '#059669')"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact telephone number with country code"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Driver contact and login email address"
+        },
+        "licenseNumber": {
+          "type": "string",
+          "description": "Commercial driving license registration number"
+        },
+        "licenseCategory": {
+          "type": "string",
+          "description": "EU/National license category (e.g., 'Class D Commercial', 'Class D1 (Minibus)')"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "On Tour", "Off Duty", "On Leave"],
+          "description": "Current shift and operational availability status"
+        },
+        "assignedVehiclePlate": {
+          "type": ["string", "null"],
+          "description": "License plate of the currently assigned vehicle"
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5.0,
+          "description": "Driver customer satisfaction rating (out of 5.0)"
+        },
+        "completedTours": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total count of successfully completed tours"
+        },
+        "joinedDate": {
+          "type": "string",
+          "description": "Month/year or ISO date when driver joined Travora"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "TripTour": {
+      "type": "object",
+      "description": "Tour booking, transfer schedule, and passenger itinerary",
+      "required": [
+        "id",
+        "tripCode",
+        "title",
+        "clientType",
+        "guestName",
+        "passengerCount",
+        "vehiclePlate",
+        "driverName",
+        "pickupLocation",
+        "dropoffLocation",
+        "startTime",
+        "endTime",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Tour document ID (e.g., 'tour-101')"
+        },
+        "tripCode": {
+          "type": "string",
+          "description": "Customer/dispatch trip code (e.g., 'TRV-8921')"
+        },
+        "title": {
+          "type": "string",
+          "description": "Itinerary tour name (e.g., 'Bavarian Castles & Neuschwanstein Day Tour')"
+        },
+        "clientType": {
+          "type": "string",
+          "enum": ["VIP Private", "Group Tour", "Airport Shuttle", "Corporate Escort"],
+          "description": "Tour classification"
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Booking client or group leader name"
+        },
+        "passengerCount": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of passengers booked"
+        },
+        "vehiclePlate": {
+          "type": "string",
+          "description": "License plate of vehicle executing this trip"
+        },
+        "driverName": {
+          "type": "string",
+          "description": "Name of assigned tour chauffeur"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Identifier of the assigned driver"
+        },
+        "pickupLocation": {
+          "type": "string",
+          "description": "Pickup landmark or address"
+        },
+        "dropoffLocation": {
+          "type": "string",
+          "description": "Final destination landmark or address"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Departure time string or ISO timestamp"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Estimated or actual completion time"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Scheduled", "In Progress", "Completed", "Pending Driver", "Cancelled"],
+          "description": "Overall tour status"
+        },
+        "tourStage": {
+          "type": "string",
+          "enum": ["assigned", "navigating", "boarded", "completed"],
+          "description": "Live execution stage from driver mobile app"
+        },
+        "flightNo": {
+          "type": "string",
+          "description": "Flight number for airport transfer pickups (e.g., 'LH 2044')"
+        },
+        "routeCoordinates": {
+          "type": "array",
+          "description": "List of waypoints for live navigation tracking",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lat": { "type": "number" },
+              "lng": { "type": "number" },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "MaintenanceItem": {
+      "type": "object",
+      "description": "Scheduled or emergency workshop maintenance ticket",
+      "required": [
+        "id",
+        "vehiclePlate",
+        "serviceType",
+        "scheduledDate",
+        "status",
+        "cost",
+        "provider",
+        "odometerAtService"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Maintenance record ID (e.g., 'maint-1')"
+        },
+        "vehiclePlate": {
+          "type": "string",
+          "description": "Plate of the vehicle undergoing service"
+        },
+        "serviceType": {
+          "type": "string",
+          "description": "Description of work (e.g., 'Brake Rotor & Hydraulic Fluid Flush')"
+        },
+        "scheduledDate": {
+          "type": "string",
+          "description": "Target service date (e.g., '2025-05-23' or '23 May 2025')"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Scheduled", "In Progress", "Completed"],
+          "description": "Current status of workshop ticket"
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Estimated or billed cost in EUR (€)"
+        },
+        "provider": {
+          "type": "string",
+          "description": "Authorized garage or service provider center"
+        },
+        "odometerAtService": {
+          "type": "number",
+          "description": "Odometer reading when vehicle entered workshop"
+        },
+        "completedDate": {
+          "type": "string",
+          "description": "Date maintenance was verified and completed"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Mechanic notes or parts replaced"
+        }
+      }
+    },
+    "FuelLog": {
+      "type": "object",
+      "description": "Fuel purchase and expense record submitted via mobile app or receipt scan",
+      "required": [
+        "id",
+        "vehiclePlate",
+        "driverName",
+        "date",
+        "litres",
+        "totalCost",
+        "odometer",
+        "station"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Fuel log identifier (e.g., 'fuel-1')"
+        },
+        "vehiclePlate": {
+          "type": "string",
+          "description": "Plate of vehicle refueled"
+        },
+        "driverName": {
+          "type": "string",
+          "description": "Name of driver who logged the fuel entry"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "ID of driver who logged the entry"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date and time of fuel purchase (e.g., '2025-05-18' or 'Today, 08:30 AM')"
+        },
+        "litres": {
+          "type": "number",
+          "minimum": 0.1,
+          "description": "Volume of fuel in litres"
+        },
+        "totalCost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Total amount paid in EUR (€)"
+        },
+        "odometer": {
+          "type": "number",
+          "description": "Odometer reading at fuel station"
+        },
+        "station": {
+          "type": "string",
+          "description": "Fuel brand and station address (e.g., 'Shell Autobahn Raststätte Holzkirchen')"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Flagged"],
+          "default": "Approved",
+          "description": "Expense approval status"
+        },
+        "receiptUrl": {
+          "type": "string",
+          "description": "Firebase Storage download URL of uploaded receipt photo"
+        }
+      }
+    },
+    "VehicleInspection": {
+      "type": "object",
+      "description": "Driver pre-trip safety inspection checklist record",
+      "required": [
+        "id",
+        "vehiclePlate",
+        "driverId",
+        "driverName",
+        "timestamp",
+        "odometer",
+        "passed",
+        "checklist"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Inspection report ID"
+        },
+        "vehiclePlate": {
+          "type": "string",
+          "description": "Plate number of inspected vehicle"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Driver ID who conducted inspection"
+        },
+        "driverName": {
+          "type": "string",
+          "description": "Name of driver"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO timestamp when inspection was performed"
+        },
+        "odometer": {
+          "type": "number",
+          "description": "Odometer reading at time of inspection"
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "True if all safety items met operational standards"
+        },
+        "checklist": {
+          "type": "object",
+          "required": [
+            "tirePressureCondition",
+            "fuelTankAdequate",
+            "brakeResponse",
+            "passengerHVAC",
+            "firstAidAndExtinguisher",
+            "cabinCleanlinessAndAudio"
+          ],
+          "properties": {
+            "tirePressureCondition": { "type": "boolean" },
+            "fuelTankAdequate": { "type": "boolean" },
+            "brakeResponse": { "type": "boolean" },
+            "passengerHVAC": { "type": "boolean" },
+            "firstAidAndExtinguisher": { "type": "boolean" },
+            "cabinCleanlinessAndAudio": { "type": "boolean" }
+          }
+        },
+        "defectsNotes": {
+          "type": "string",
+          "description": "Any driver comments regarding damage, scratches, or wear"
+        }
+      }
+    },
+    "Telemetry": {
+      "type": "object",
+      "description": "Live GPS and vehicle speed telematics point",
+      "required": [
+        "vehiclePlate",
+        "latitude",
+        "longitude",
+        "speed",
+        "heading",
+        "odometer",
+        "fuelLevel",
+        "timestamp"
+      ],
+      "properties": {
+        "vehiclePlate": {
+          "type": "string",
+          "description": "License plate of vehicle"
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Speed in km/h"
+        },
+        "heading": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360,
+          "description": "Compass heading angle (0-360 degrees)"
+        },
+        "odometer": {
+          "type": "number",
+          "description": "Current mileage in km"
+        },
+        "fuelLevel": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Tank fuel level percentage"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO timestamp of telemetry ping"
+        }
+      }
+    },
+    "SystemAlert": {
+      "type": "object",
+      "description": "Fleet emergency or system exception notification",
+      "required": [
+        "id",
+        "type",
+        "vehiclePlate",
+        "driverName",
+        "message",
+        "severity",
+        "resolved",
+        "timestamp"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["SOS_EMERGENCY", "MAINTENANCE_DUE", "LOW_FUEL", "SCHEDULE_DELAY", "INSPECTION_FAILED"],
+          "description": "Category of system alert"
+        },
+        "vehiclePlate": {
+          "type": "string"
+        },
+        "driverId": {
+          "type": "string"
+        },
+        "driverName": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "description": "Descriptive alert message"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "resolved": {
+          "type": "boolean",
+          "default": false
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      }
+    },
+    "UserProfile": {
+      "type": "object",
+      "description": "User account and permission scope in Travora Dispatch",
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role"
+      ],
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "dispatcher", "driver", "maintenance_manager"]
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Referenced driver ID if role is 'driver'"
+        },
+        "photoURL": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
