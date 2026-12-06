@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import type { Organization } from '@/types/fleet';
 import {
   LayoutGrid01,
@@ -11,7 +10,6 @@ import {
   UserCheck01,
   BarChart03,
   Settings01,
-  ShieldTick,
   AlertTriangle,
 } from '@untitledui/icons';
 import { Fuel } from 'lucide-react';
@@ -121,14 +119,6 @@ export function Sidebar({
             </div>
           </div>
         </div>
-
-        <Link
-          href="/admin"
-          className="flex items-center justify-center gap-2 rounded-lg border border-purple-200 bg-purple-50/70 px-3 py-2 text-xs font-semibold text-purple-700 transition-colors hover:bg-purple-100 dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-950/70"
-        >
-          <ShieldTick className="h-4 w-4" />
-          Admin Portal (/admin)
-        </Link>
       </div>
     </aside>
   );

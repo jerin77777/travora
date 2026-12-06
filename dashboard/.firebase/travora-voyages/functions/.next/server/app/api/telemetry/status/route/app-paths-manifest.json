@@ -1,0 +1,3 @@
+{
+  "/api/telemetry/status/route": "app/api/telemetry/status/route.js"
+}

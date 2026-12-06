@@ -1,0 +1,45 @@
+{"timestamp":"00:00:05.718","source":"Server","level":"LOG","message":"- Cache Components enabled"}
+{"timestamp":"00:00:05.718","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
+{"timestamp":"00:00:05.718","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:12.259","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:03:14.299","source":"Server","level":"LOG","message":"✓ Compiled in 228ms"}
+{"timestamp":"00:03:16.483","source":"Server","level":"LOG","message":"✓ Compiled in 229ms"}
+{"timestamp":"00:04:11.238","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:05:24.386","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:06:46.104","source":"Server","level":"LOG","message":"✓ Compiled in 355ms"}
+{"timestamp":"00:06:48.003","source":"Server","level":"LOG","message":"✓ Compiled in 405ms"}
+{"timestamp":"00:07:02.999","source":"Server","level":"LOG","message":"✓ Compiled in 364ms"}
+{"timestamp":"00:07:23.554","source":"Server","level":"LOG","message":"✓ Compiled in 323ms"}
+{"timestamp":"02:38:24.006","source":"Browser","level":"WARN","message":"[2026-12-03T12:13:27.597Z]  @firebase/firestore: Firestore (13.4.0): WebChannelConnection RPC 'Listen' stream 0x67664739 transport errored. Name: undefined Message: undefined"}
+{"timestamp":"02:38:36.008","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[2026-12-03T12:13:27.597Z]  @firebase/firestore:\\u001b[39m\" \"\\u001b[33mFirestore (13.4.0): WebChannelConnection\\u001b[39m\" \"\\u001b[33mRPC 'Listen' stream 0x67664739 transport errored. Name:\\u001b[39m\" undefined \"\\u001b[33mMessage:\\u001b[39m\" undefined"}
+{"timestamp":"02:53:18.207","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"02:53:20.232","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"02:53:21.405","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"02:54:31.112","source":"Server","level":"LOG","message":"✓ Compiled in 367ms"}
+{"timestamp":"02:58:19.202","source":"Server","level":"LOG","message":"✓ Compiled in 1629ms"}
+{"timestamp":"02:58:20.402","source":"Server","level":"LOG","message":"✓ Compiled in 786ms"}
+{"timestamp":"02:58:22.960","source":"Server","level":"LOG","message":"✓ Compiled in 1226ms"}
+{"timestamp":"03:01:13.759","source":"Server","level":"LOG","message":"✓ Compiled in 1496ms"}
+{"timestamp":"03:01:38.840","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"03:01:45.829","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"03:01:55.631","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"03:02:31.956","source":"Server","level":"LOG","message":"✓ Compiled in 1407ms"}
+{"timestamp":"03:03:52.955","source":"Server","level":"LOG","message":"✓ Compiled in 1454ms"}
+{"timestamp":"03:04:22.712","source":"Server","level":"LOG","message":"✓ Compiled in 2s"}
+{"timestamp":"03:06:13.746","source":"Server","level":"LOG","message":"✓ Compiled in 1983ms"}
+{"timestamp":"03:06:15.044","source":"Server","level":"LOG","message":"✓ Compiled in 635ms"}
+{"timestamp":"03:06:16.219","source":"Server","level":"LOG","message":"✓ Compiled in 699ms"}
+{"timestamp":"03:25:31.653","source":"Browser","level":"WARN","message":"[2026-12-03T12:43:13.254Z]  @firebase/firestore: Firestore (13.4.0): WebChannelConnection RPC 'Listen' stream 0x8a314a98 transport errored. Name: undefined Message: undefined"}
+{"timestamp":"03:25:31.716","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[2026-12-03T12:43:13.254Z]  @firebase/firestore:\\u001b[39m\" \"\\u001b[33mFirestore (13.4.0): WebChannelConnection\\u001b[39m\" \"\\u001b[33mRPC 'Listen' stream 0x8a314a98 transport errored. Name:\\u001b[39m\" undefined \"\\u001b[33mMessage:\\u001b[39m\" undefined"}
+{"timestamp":"03:25:31.716","source":"Browser","level":"WARN","message":"[2026-12-03T12:48:49.318Z]  @firebase/firestore: Firestore (13.4.0): WebChannelConnection RPC 'Listen' stream 0x8a314a99 transport errored. Name: undefined Message: undefined"}
+{"timestamp":"03:25:31.720","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33m[2026-12-03T12:48:49.318Z]  @firebase/firestore:\\u001b[39m\" \"\\u001b[33mFirestore (13.4.0): WebChannelConnection\\u001b[39m\" \"\\u001b[33mRPC 'Listen' stream 0x8a314a99 transport errored. Name:\\u001b[39m\" undefined \"\\u001b[33mMessage:\\u001b[39m\" undefined"}
+{"timestamp":"03:28:41.819","source":"Server","level":"LOG","message":"✓ Compiled in 2.2s"}
+{"timestamp":"03:29:01.179","source":"Server","level":"LOG","message":"✓ Compiled in 5s"}
+{"timestamp":"03:29:06.386","source":"Server","level":"LOG","message":"✓ Compiled in 1664ms"}
+{"timestamp":"03:30:41.571","source":"Server","level":"LOG","message":"✓ Compiled in 1500ms"}
+{"timestamp":"03:30:43.813","source":"Server","level":"LOG","message":"✓ Compiled in 1511ms"}
+{"timestamp":"03:32:44.077","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"03:33:31.282","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"03:34:04.486","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"03:36:27.238","source":"Server","level":"LOG","message":"✓ Compiled in 16.7s"}
+{"timestamp":"03:36:36.298","source":"Server","level":"LOG","message":"✓ Compiled in 3.2s"}

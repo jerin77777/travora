@@ -205,7 +205,7 @@ export default function AdminPortalPage() {
             color="secondary"
             size="sm"
             iconLeading={<ArrowLeft className="h-4 w-4" />}
-            onPress={() => router.push('/')}
+            onPress={() => router.push('/dashboard')}
           >
             Fleet Dashboard
           </Button>

@@ -1,0 +1,32 @@
+[debug] [2026-12-03T14:53:56.648Z] ----------------------------------------------------------------------
+[debug] [2026-12-03T14:53:56.650Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\jerin\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js functions:list --project travora-voyages --debug
+[debug] [2026-12-03T14:53:56.650Z] CLI Version:   15.30.0
+[debug] [2026-12-03T14:53:56.650Z] Platform:      win32
+[debug] [2026-12-03T14:53:56.650Z] Node Version:  v24.18.0
+[debug] [2026-12-03T14:53:56.650Z] Detected Agent: antigravity
+[debug] [2026-12-03T14:53:56.650Z] Time:          Thu Dec 03 2026 20:23:56 GMT+0530 (India Standard Time)
+[debug] [2026-12-03T14:53:56.650Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-03T14:53:56.789Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-03T14:53:56.790Z] > authorizing via signed-in user (jerinjacob0007@gmail.com)
+[debug] [2026-12-03T14:53:56.790Z] [iam] checking project travora-voyages for permissions ["cloudfunctions.functions.list","firebase.projects.get","run.services.list"]
+[debug] [2026-12-03T14:53:56.798Z] Checked if tokens are valid: true, expires at: 1796312906276
+[debug] [2026-12-03T14:53:56.798Z] Checked if tokens are valid: true, expires at: 1796312906276
+[debug] [2026-12-03T14:53:56.798Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/travora-voyages:testIamPermissions [none]
+[debug] [2026-12-03T14:53:56.799Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/travora-voyages:testIamPermissions  x-goog-user-project=travora-voyages
+[debug] [2026-12-03T14:53:56.799Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/travora-voyages:testIamPermissions {"permissions":["cloudfunctions.functions.list","firebase.projects.get","run.services.list"]}
+[debug] [2026-12-03T14:53:58.282Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/travora-voyages:testIamPermissions 200
+[debug] [2026-12-03T14:53:58.283Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/travora-voyages:testIamPermissions {"permissions":["cloudfunctions.functions.list","firebase.projects.get","run.services.list"]}
+[debug] [2026-12-03T14:53:58.283Z] Checked if tokens are valid: true, expires at: 1796312906276
+[debug] [2026-12-03T14:53:58.283Z] Checked if tokens are valid: true, expires at: 1796312906276
+[debug] [2026-12-03T14:53:58.283Z] >>> [apiv2][query] GET https://cloudfunctions.googleapis.com/v1/projects/travora-voyages/locations/-/functions [none]
+[debug] [2026-12-03T14:53:58.545Z] <<< [apiv2][status] GET https://cloudfunctions.googleapis.com/v1/projects/travora-voyages/locations/-/functions 403
+[debug] [2026-12-03T14:53:58.546Z] <<< [apiv2][body] GET https://cloudfunctions.googleapis.com/v1/projects/travora-voyages/locations/-/functions {"error":{"code":403,"message":"Cloud Functions API has not been used in project travora-voyages before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/cloudfunctions.googleapis.com/overview?project=travora-voyages then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.","status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"SERVICE_DISABLED","domain":"googleapis.com","metadata":{"consumer":"projects/travora-voyages","activationUrl":"https://console.developers.google.com/apis/api/cloudfunctions.googleapis.com/overview?project=travora-voyages","serviceTitle":"Cloud Functions API","service":"cloudfunctions.googleapis.com","containerInfo":"travora-voyages"}},{"@type":"type.googleapis.com/google.rpc.LocalizedMessage","locale":"en-US","message":"Cloud Functions API has not been used in project travora-voyages before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/cloudfunctions.googleapis.com/overview?project=travora-voyages then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."},{"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Google developers console API activation","url":"https://console.developers.google.com/apis/api/cloudfunctions.googleapis.com/overview?project=travora-voyages"}]}]}}
+[debug] [2026-12-03T14:53:58.547Z] [functions] failed to list functions for travora-voyages
+[debug] [2026-12-03T14:53:58.547Z] [functions] Request to https://cloudfunctions.googleapis.com/v1/projects/travora-voyages/locations/-/functions had HTTP Error: 403, Cloud Functions API has not been used in project travora-voyages before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/cloudfunctions.googleapis.com/overview?project=travora-voyages then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+[debug] [2026-12-03T14:53:58.685Z] FirebaseError: Request to https://cloudfunctions.googleapis.com/v1/projects/travora-voyages/locations/-/functions had HTTP Error: 403, Cloud Functions API has not been used in project travora-voyages before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/cloudfunctions.googleapis.com/overview?project=travora-voyages then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+    at responseToError (C:\Users\jerin\AppData\Roaming\npm\node_modules\firebase-tools\lib\responseToError.js:53:12)
+    at RetryOperation._fn (C:\Users\jerin\AppData\Roaming\npm\node_modules\firebase-tools\lib\apiv2.js:415:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: Failed to list functions for travora-voyages

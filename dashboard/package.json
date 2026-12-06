@@ -6,12 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "deploy": "pnpm run build && npx vercel --prod"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1183.0",
     "@untitledui/icons": "^0.0.23",
-    "firebase": "^13.4.0",
+    "firebase": "^12.19.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.86.0",
     "mongodb": "^7.9.1",
@@ -29,6 +30,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",

@@ -1,0 +1,1 @@
+{"status":"ok","mongoConfigured":false,"mongoConnected":false,"activeDatabase":null,"message":"MongoDB URI pending in .env. Live telemetry running in zero-Firebase mode (no Firestore write charges).","cachedTripsCount":0}

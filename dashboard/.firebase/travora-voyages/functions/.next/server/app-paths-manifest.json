@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/admin/page": "app/admin/page.js",
+  "/api/r2/status/route": "app/api/r2/status/route.js",
+  "/api/r2/upload/route": "app/api/r2/upload/route.js",
+  "/api/telemetry/history/route": "app/api/telemetry/history/route.js",
+  "/api/telemetry/latest/route": "app/api/telemetry/latest/route.js",
+  "/api/telemetry/ping/route": "app/api/telemetry/ping/route.js",
+  "/api/telemetry/status/route": "app/api/telemetry/status/route.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/docs/page": "app/docs/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/page": "app/page.js"
+}
