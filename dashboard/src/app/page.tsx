@@ -1,899 +1,231 @@
-'use client';
+import type { Metadata } from 'next';
+import Link from 'next/link';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  INITIAL_VEHICLES,
-  INITIAL_DRIVERS,
-  INITIAL_TOURS,
-  INITIAL_MAINTENANCE,
-  INITIAL_FUEL_LOGS,
-  INITIAL_ORGANIZATIONS,
-  INITIAL_CUSTOM_TYPES,
-  INITIAL_FEEDBACK,
-} from '@/data/mockData';
-import type {
-  Vehicle,
-  VehicleStatus,
-  Driver,
-  TripTour,
-  TripCustomer,
-  Organization,
-  CustomTypeItem,
-  TripFeedback,
-  AdminUser,
-} from '@/types/fleet';
-import { Sidebar } from '@/components/fleet/Sidebar';
-import { DashboardLogin, type AuthenticatedDashboardUser } from '@/components/fleet/DashboardLogin';
-import { Header } from '@/components/fleet/Header';
-import { VehiclesTable } from '@/components/fleet/VehiclesTable';
-import { OverviewView } from '@/components/fleet/OverviewView';
-import { DriversView } from '@/components/fleet/DriversView';
-import { TripsView } from '@/components/fleet/TripsView';
-import { CustomersView } from '@/components/fleet/CustomersView';
-import { FuelCostsView } from '@/components/fleet/FuelCostsView';
-import { ReportsView } from '@/components/fleet/ReportsView';
-import { AddVehicleModal } from '@/components/fleet/AddVehicleModal';
-import { AddDriverModal } from '@/components/fleet/AddDriverModal';
-import { AddTripModal } from '@/components/fleet/AddTripModal';
-import { EditVehicleModal } from '@/components/fleet/EditVehicleModal';
-import { EditDriverModal } from '@/components/fleet/EditDriverModal';
-import { EditTripModal } from '@/components/fleet/EditTripModal';
-import { VehicleDetailModal } from '@/components/fleet/VehicleDetailModal';
-import { Modal } from '@/components/ui/Modal';
-import { Button } from '@/components/ui/Button';
-import { Bell01, CheckCircle, XClose } from '@untitledui/icons';
-import {
-  subscribeVehicles,
-  subscribeDrivers,
-  subscribeTours,
-  subscribeMaintenance,
-  subscribeFuelLogs,
-  subscribeFeedback,
-  subscribeOrganizations,
-  subscribeCustomTypes,
-  addVehicleToFirestore,
-  updateVehicleInFirestore,
-  deleteVehicleFromFirestore,
-  addDriverToFirestore,
-  updateDriverInFirestore,
-  deleteDriverFromFirestore,
-  addTourToFirestore,
-  updateTourInFirestore,
-  deleteTourFromFirestore,
-  addFeedbackToFirestore,
-  sendDriverFCMv1TripNotification,
-  addCustomTypeToFirestore,
-  subscribeAdminUsers,
-} from '@/services/firebase';
+export const metadata: Metadata = {
+  title: 'Fleet Operations Management for Tour and Charter Companies',
+  description: 'Travora centralizes vehicles, drivers, trip dispatch, customer records, fuel costs, maintenance and fleet reporting for transport businesses.',
+  alternates: { canonical: '/' },
+};
 
-export default function DashboardPage() {
-  const [currentTab, setCurrentTab] = useState<string>('vehicles');
-  const [organizations, setOrganizations] = useState<Organization[]>(INITIAL_ORGANIZATIONS);
-  const [currentOrgId, setCurrentOrgId] = useState<string>('org-travora-munich');
+const demoUrl = 'https://www.anythingventures.in/contact';
 
-  const [vehicles, setVehicles] = useState<Vehicle[]>(INITIAL_VEHICLES);
-  const [drivers, setDrivers] = useState<Driver[]>(INITIAL_DRIVERS);
-  const [tours, setTours] = useState<TripTour[]>(INITIAL_TOURS);
-  const [maintenance, setMaintenance] = useState(INITIAL_MAINTENANCE);
-  const [fuelLogs, setFuelLogs] = useState(INITIAL_FUEL_LOGS);
-  const [feedback, setFeedback] = useState<TripFeedback[]>(INITIAL_FEEDBACK);
-  const [customTypes, setCustomTypes] = useState<CustomTypeItem[]>(INITIAL_CUSTOM_TYPES);
-  const [isFirebaseLive, setIsFirebaseLive] = useState(false);
+const faqItems = [
+  ['What is Travora?', 'Travora is fleet operations management software for tour operators, charter businesses, chauffeur services and other passenger transport companies.'],
+  ['Is Travora only a GPS tracking application?', 'No. Travora also organizes vehicle records, driver assignments, trips, customers, fuel costs, maintenance and operational reports.'],
+  ['Can tour operators manage different vehicles in one workspace?', 'Yes. Travora provides an organization-level workspace for registering vehicles and reviewing fleet availability and operational status.'],
+  ['Does Travora include a driver application?', 'Travora includes a companion experience for drivers. The available scope should be confirmed during a product demonstration.'],
+  ['Can I schedule trips and assign vehicles and drivers?', 'Yes. Trip information can be organized with vehicle and chauffeur assignments in the Travora dashboard.'],
+  ['How does Travora help with fleet costs?', 'Users can record fuel expenses and running costs, keeping operational costs connected to the fleet and organization records.'],
+  ['Can maintenance records be organized?', 'Travora provides maintenance records and vehicle service tracking for planned and completed operational activity.'],
+  ['Can reports be exported?', 'Travora includes operational reporting and CSV exports for data used in fleet administration and audit work.'],
+];
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [dateFilter, setDateFilter] = useState('This month');
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isAddDriverModalOpen, setIsAddDriverModalOpen] = useState(false);
-  const [isAddTourModalOpen, setIsAddTourModalOpen] = useState(false);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
-  const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
-  const [editingTour, setEditingTour] = useState<TripTour | null>(null);
-  const [toastMessage, setToastMessage] = useState<{ title: string; detail: string } | null>(null);
-  const [showNotificationsModal, setShowNotificationsModal] = useState(false);
-
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
-  const [authenticatedUser, setAuthenticatedUser] = useState<AuthenticatedDashboardUser | null>(null);
-  const [authChecked, setAuthChecked] = useState(false);
-
-  const superAdminEmail = process.env.NEXT_PUBLIC_SUPERADMIN_EMAIL || 'superadmin@travora.com';
-  const superAdminPassword = process.env.NEXT_PUBLIC_SUPERADMIN_PASSWORD || 'Tr@v0ra#Sup3rAdm!n_2026$X9';
-
-  // Hydrate persisted auth, org & feedback on client mount
-  useEffect(() => {
-    try {
-      const cachedAuth = sessionStorage.getItem('travora_dashboard_auth');
-      if (cachedAuth) {
-        const parsed = JSON.parse(cachedAuth) as AuthenticatedDashboardUser;
-        setAuthenticatedUser(parsed);
-        if (parsed.organizationId) {
-          setCurrentOrgId(parsed.organizationId);
-        }
-      }
-    } catch {
-      // ignore
-    }
-    setAuthChecked(true);
-    try {
-      const cached = localStorage.getItem('travora_fleet_feedback');
-      if (cached) setFeedback(JSON.parse(cached));
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('travora_current_org', currentOrgId);
-  }, [currentOrgId]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('travora_fleet_feedback', JSON.stringify(feedback));
-    } catch {
-      // ignore
-    }
-  }, [feedback]);
-
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.removeAttribute('data-theme');
-    }
-  }, [isDarkMode]);
-
-  // Real-time Firestore subscriptions
-  useEffect(() => {
-    const unsubVehicles = subscribeVehicles(
-      (data) => {
-        if (data.length > 0) {
-          setVehicles((prev) => {
-            const others = prev.filter((v) => v.organizationId && v.organizationId !== currentOrgId);
-            return [...data, ...others];
-          });
-          setIsFirebaseLive(true);
-        }
-      },
-      () => setIsFirebaseLive(false),
-      currentOrgId
-    );
-
-    const unsubDrivers = subscribeDrivers(
-      (data) => {
-        if (data.length > 0) {
-          setDrivers((prev) => {
-            const others = prev.filter((d) => d.organizationId && d.organizationId !== currentOrgId);
-            return [...data, ...others];
-          });
-          setIsFirebaseLive(true);
-        }
-      },
-      undefined,
-      currentOrgId
-    );
-
-    const unsubTours = subscribeTours(
-      (data) => {
-        if (data.length > 0) {
-          setTours((prev) => {
-            const others = prev.filter((t) => t.organizationId && t.organizationId !== currentOrgId);
-            return [...data, ...others];
-          });
-        }
-      },
-      undefined,
-      currentOrgId
-    );
-
-    const unsubMaintenance = subscribeMaintenance(
-      (data) => {
-        if (data.length > 0) {
-          setMaintenance((prev) => {
-            const others = prev.filter((m) => m.organizationId && m.organizationId !== currentOrgId);
-            return [...data, ...others];
-          });
-        }
-      },
-      undefined,
-      currentOrgId
-    );
-
-    const unsubFuel = subscribeFuelLogs(
-      (data) => {
-        if (data.length > 0) {
-          setFuelLogs((prev) => {
-            const others = prev.filter((f) => f.organizationId && f.organizationId !== currentOrgId);
-            return [...data, ...others];
-          });
-        }
-      },
-      undefined,
-      currentOrgId
-    );
-
-    const unsubFeedback = subscribeFeedback(
-      (data) => {
-        if (data.length > 0) {
-          setFeedback((prev) => {
-            const others = prev.filter((f) => f.organizationId && f.organizationId !== currentOrgId);
-            return [...data, ...others];
-          });
-        }
-      },
-      undefined,
-      currentOrgId
-    );
-
-    const unsubOrgs = subscribeOrganizations((data) => {
-      if (data.length > 0) setOrganizations(data);
-    });
-
-    const unsubAdmins = subscribeAdminUsers((data) => {
-      if (data && data.length > 0) setAdminUsers(data);
-    });
-
-    const unsubCustomTypes = subscribeCustomTypes(currentOrgId, (data) => {
-      if (data.length > 0) {
-        setCustomTypes((prev) => {
-          const others = prev.filter((c) => c.organizationId !== currentOrgId);
-          return [...data, ...others];
-        });
-      }
-    });
-
-    return () => {
-      unsubVehicles();
-      unsubDrivers();
-      unsubTours();
-      unsubMaintenance();
-      unsubFuel();
-      unsubFeedback();
-      unsubOrgs();
-      unsubAdmins();
-      unsubCustomTypes();
-    };
-  }, [currentOrgId]);
-
-  const currentOrg = useMemo(
-    () => organizations.find((o) => o.id === currentOrgId) || organizations[0],
-    [organizations, currentOrgId]
+function DashboardPreview() {
+  return (
+    <div className="relative mx-auto max-w-[560px] rounded-[20px] border border-slate-200 bg-white p-2 shadow-[0_30px_80px_rgba(15,23,42,.16)]">
+      <div className="overflow-hidden rounded-[14px] border border-slate-200">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          </div>
+          <div className="h-2 w-24 rounded-full bg-slate-100" />
+        </div>
+        <div className="grid grid-cols-[76px_1fr]">
+          <div className="border-r border-slate-200 bg-slate-950 p-3">
+            <img src="/logo-white.png" alt="Travora" className="mb-5 h-6 w-full object-contain object-left" />
+            {['Overview', 'Vehicles', 'Drivers', 'Trips', 'Reports'].map((item, index) => (
+              <div key={item} className={`mb-2 rounded px-2 py-1.5 text-[8px] ${index === 1 ? 'bg-emerald-500 text-white' : 'text-slate-400'}`}>{item}</div>
+            ))}
+          </div>
+          <div className="bg-slate-50 p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <div><div className="text-xs font-bold text-slate-900">Fleet overview</div><div className="mt-1 h-1.5 w-24 rounded bg-slate-200" /></div>
+              <div className="rounded-md bg-emerald-700 px-2 py-1.5 text-[8px] font-bold text-white">Add vehicle</div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[['Active fleet', '18'], ['On trip', '12'], ['In service', '3']].map(([label, value]) => (
+                <div key={label} className="rounded-lg border border-slate-200 bg-white p-2">
+                  <div className="text-[8px] text-slate-500">{label}</div>
+                  <div className="mt-1 text-sm font-bold text-slate-900">{value}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid grid-cols-[1.2fr_.8fr] gap-2">
+              <div className="h-32 rounded-lg border border-slate-200 bg-white p-2">
+                <div className="text-[8px] font-bold text-slate-700">Fleet locations</div>
+                <div className="relative mt-2 h-24 overflow-hidden rounded bg-emerald-50">
+                  <div className="absolute left-[22%] top-[35%] h-2 w-2 rounded-full bg-emerald-600 ring-4 ring-emerald-100" />
+                  <div className="absolute left-[58%] top-[22%] h-2 w-2 rounded-full bg-emerald-600 ring-4 ring-emerald-100" />
+                  <div className="absolute left-[72%] top-[62%] h-2 w-2 rounded-full bg-amber-500 ring-4 ring-amber-100" />
+                  <div className="absolute bottom-3 left-3 h-1 w-20 rounded bg-slate-200" />
+                </div>
+              </div>
+              <div className="h-32 rounded-lg border border-slate-200 bg-white p-2">
+                <div className="text-[8px] font-bold text-slate-700">Fleet status</div>
+                {[['Active', '72%'], ['On trip', '18%'], ['Service', '10%']].map(([label, width], index) => (
+                  <div key={label} className="mt-3"><div className="mb-1 flex justify-between text-[7px] text-slate-500"><span>{label}</span><span>{width}</span></div><div className="h-1.5 rounded bg-slate-100"><div className={`h-full rounded ${index === 0 ? 'w-[72%] bg-emerald-500' : index === 1 ? 'w-[18%] bg-blue-500' : 'w-[10%] bg-amber-500'}`} /></div></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
+}
 
-  const orgVehicles = useMemo(
-    () => vehicles.filter((v) => (v.organizationId || 'org-travora-munich') === currentOrgId),
-    [vehicles, currentOrgId]
+function Header() {
+  return (
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between px-5">
+        <Link href="/" aria-label="Travora home"><img src="/logo.png" alt="Travora" className="h-9 object-contain" /></Link>
+        <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex" aria-label="Main navigation">
+          <Link href="/#features" className="hover:text-emerald-700">Features</Link>
+          <Link href="/#industries" className="hover:text-emerald-700">Industries</Link>
+          <Link href="/docs" className="hover:text-emerald-700">Documentation</Link>
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard" className="hidden px-3 py-2 text-sm font-semibold text-slate-700 sm:block">Sign in</Link>
+          <a href={demoUrl} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800">Book a Demo</a>
+        </div>
+      </div>
+    </header>
   );
-  const orgDrivers = useMemo(
-    () => drivers.filter((d) => (d.organizationId || 'org-travora-munich') === currentOrgId),
-    [drivers, currentOrgId]
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
+      <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 md:grid-cols-[1.5fr_1fr_1fr]">
+        <div><img src="/logo-white.png" alt="Travora" className="h-9" /><p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">Fleet operations management software for tour operators, charter businesses and chauffeur services.</p></div>
+        <div><div className="text-sm font-bold text-white">Product</div><div className="mt-4 flex flex-col gap-3 text-sm"><Link href="/fleet-management-software">Fleet Management Software</Link><Link href="/#features">Features</Link><Link href="/dashboard">Sign in</Link></div></div>
+        <div><div className="text-sm font-bold text-white">Learn</div><div className="mt-4 flex flex-col gap-3 text-sm"><Link href="/docs">Platform documentation</Link><Link href="/#industries">Industry solutions</Link><a href={demoUrl}>Contact Anything Ventures</a></div></div>
+      </div>
+      <div className="border-t border-slate-800"><div className="mx-auto max-w-[1180px] px-5 py-5 text-xs text-slate-500">© 2026 Travora. Developed by Anything Ventures.</div></div>
+    </footer>
   );
-  const orgTours = useMemo(
-    () => tours.filter((t) => (t.organizationId || 'org-travora-munich') === currentOrgId),
-    [tours, currentOrgId]
-  );
-  const orgMaintenance = useMemo(
-    () => maintenance.filter((m) => (m.organizationId || 'org-travora-munich') === currentOrgId),
-    [maintenance, currentOrgId]
-  );
-  const orgFuelLogs = useMemo(
-    () => fuelLogs.filter((f) => (f.organizationId || 'org-travora-munich') === currentOrgId),
-    [fuelLogs, currentOrgId]
-  );
-  const orgFeedback = useMemo(
-    () => feedback.filter((fb) => (fb.organizationId || 'org-travora-munich') === currentOrgId),
-    [feedback, currentOrgId]
-  );
+}
 
-  const customMakes = useMemo(
-    () =>
-      customTypes
-        .filter((t) => (t.organizationId || 'org-travora-munich') === currentOrgId && t.category === 'vehicle_make')
-        .map((t) => t.value),
-    [customTypes, currentOrgId]
-  );
-  const customCategories = useMemo(
-    () =>
-      customTypes
-        .filter((t) => (t.organizationId || 'org-travora-munich') === currentOrgId && t.category === 'vehicle_category')
-        .map((t) => t.value),
-    [customTypes, currentOrgId]
-  );
-  const customLicenses = useMemo(
-    () =>
-      customTypes
-        .filter((t) => (t.organizationId || 'org-travora-munich') === currentOrgId && t.category === 'license_category')
-        .map((t) => t.value),
-    [customTypes, currentOrgId]
-  );
-  const customClientTypes = useMemo(
-    () =>
-      customTypes
-        .filter((t) => (t.organizationId || 'org-travora-munich') === currentOrgId && t.category === 'client_type')
-        .map((t) => t.value),
-    [customTypes, currentOrgId]
-  );
-
-  const activeFleetCount = orgVehicles.filter((v) => v.status === 'Active' || v.status === 'On Tour').length;
-  const inServiceCount = orgVehicles.filter((v) => v.status === 'In service').length;
-  const unavailableCount = orgVehicles.filter((v) => v.status === 'Unavailable').length;
-  const alertCount = unavailableCount + orgMaintenance.filter((m) => m.status === 'In Progress').length;
-
-  const knownCustomers = useMemo<TripCustomer[]>(() => {
-    const map = new Map<string, TripCustomer>();
-    tours.forEach((t) => {
-      (t.customers || []).forEach((c) => {
-        if (c.phone && c.name) {
-          const digits = c.phone.replace(/[^0-9]/g, '');
-          if (digits && !map.has(digits)) {
-            map.set(digits, { name: c.name.trim(), phone: c.phone.trim() });
-          }
-        }
-      });
-    });
-    return Array.from(map.values());
-  }, [tours]);
-
-  const displayedVehicles = orgVehicles.filter((v) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      v.plate.toLowerCase().includes(q) ||
-      v.make.toLowerCase().includes(q) ||
-      v.model.toLowerCase().includes(q) ||
-      v.category.toLowerCase().includes(q) ||
-      v.assignedDriverName.toLowerCase().includes(q) ||
-      (v.currentTour && v.currentTour.toLowerCase().includes(q))
-    );
-  });
-
-  const showToast = (title: string, detail: string) => {
-    setToastMessage({ title, detail });
-    setTimeout(() => setToastMessage(null), 4000);
-  };
-
-  const handleSaveCustomType = async (category: CustomTypeItem['category'], value: string) => {
-    const newItem: CustomTypeItem = {
-      id: `type-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      organizationId: currentOrgId,
-      category,
-      value,
-    };
-    setCustomTypes((prev) => [...prev, newItem]);
-    try {
-      await addCustomTypeToFirestore(newItem);
-      showToast('New Type Saved', `"${value}" saved to ${currentOrg?.code || 'org'} settings`);
-    } catch {
-      showToast('New Type Saved', `"${value}" added to organization catalog`);
-    }
-  };
-
-
-  const handleAddVehicle = async (newVehicleData: Omit<Vehicle, 'id'>) => {
-    const newVehicle: Vehicle = {
-      ...newVehicleData,
-      id: `veh-${Date.now()}`,
-      organizationId: currentOrgId,
-    };
-    setVehicles((prev) => [newVehicle, ...prev]);
-    try {
-      await addVehicleToFirestore(newVehicle);
-      showToast('Vehicle Added', `Vehicle ${newVehicle.plate} synced to Firestore`);
-    } catch {
-      showToast('Vehicle Added', `Vehicle ${newVehicle.plate} added to fleet register`);
-    }
-  };
-
-  const handleAddDriver = async (newDriverData: Omit<Driver, 'id'>) => {
-    const newDriver: Driver = {
-      ...newDriverData,
-      id: `drv-${Date.now()}`,
-      organizationId: currentOrgId,
-    };
-    setDrivers((prev) => [newDriver, ...prev]);
-    if (newDriver.assignedVehiclePlate) {
-      setVehicles((prev) =>
-        prev.map((v) =>
-          v.plate === newDriver.assignedVehiclePlate
-            ? { ...v, assignedDriverId: newDriver.id, assignedDriverName: newDriver.name }
-            : v
-        )
-      );
-    }
-    try {
-      await addDriverToFirestore(newDriver);
-      showToast('Driver Onboarded', `${newDriver.name} synced to Firestore`);
-    } catch {
-      showToast('Driver Onboarded', `${newDriver.name} added to agency roster`);
-    }
-  };
-
-  const handleAddTour = async (newTourData: Omit<TripTour, 'id'>) => {
-    const newTour: TripTour = {
-      ...newTourData,
-      id: `tour-${Date.now()}`,
-      organizationId: currentOrgId,
-    };
-    setTours((prev) => [newTour, ...prev]);
-
-    if (newTour.vehiclePlate && newTour.vehiclePlate !== 'Pending Vehicle') {
-      setVehicles((prev) =>
-        prev.map((v) =>
-          v.plate === newTour.vehiclePlate
-            ? { ...v, currentTour: newTour.title, status: newTour.status === 'In Progress' ? 'On Tour' : v.status }
-            : v
-        )
-      );
-    }
-
-    if (newTour.driverName && newTour.driverName !== 'Pending Driver' && newTour.status === 'In Progress') {
-      setDrivers((prev) =>
-        prev.map((d) => (d.name === newTour.driverName ? { ...d, status: 'On Tour' } : d))
-      );
-    }
-
-    try {
-      await addTourToFirestore(newTour);
-      showToast('Tour Scheduled', `${newTour.title} (${newTour.tripCode}) synced to Firestore`);
-    } catch {
-      showToast('Tour Scheduled', `${newTour.title} (${newTour.tripCode}) added to manifest`);
-    }
-
-    if (newTour.driverName && newTour.driverName !== 'Pending Driver') {
-      const assignedDriver = orgDrivers.find(
-        (d) => d.name === newTour.driverName || d.id === newTour.driverName
-      );
-      if (assignedDriver) {
-        try {
-          await sendDriverFCMv1TripNotification(assignedDriver, newTour);
-          showToast('FCM (V1) Notification Sent', `Trip assignment sent to ${assignedDriver.name}`);
-        } catch {
-          // ignore
-        }
-      }
-    }
-  };
-
-  const handleUpdateStatus = async (vehicleId: string, newStatus: VehicleStatus) => {
-    setVehicles((prev) => prev.map((v) => (v.id === vehicleId ? { ...v, status: newStatus } : v)));
-    if (selectedVehicle?.id === vehicleId) {
-      setSelectedVehicle((prev) => (prev ? { ...prev, status: newStatus } : null));
-    }
-    try {
-      await updateVehicleInFirestore(vehicleId, { status: newStatus });
-      showToast('Status Updated', `Vehicle status changed to ${newStatus}`);
-    } catch {
-      showToast('Status Updated', `Vehicle status changed to ${newStatus}`);
-    }
-  };
-
-  const handleReassignDriver = async (vehicleId: string, driverId: string | null, driverName: string) => {
-    setVehicles((prev) =>
-      prev.map((v) =>
-        v.id === vehicleId ? { ...v, assignedDriverId: driverId, assignedDriverName: driverName } : v
-      )
-    );
-    setDrivers((prev) =>
-      prev.map((d) => {
-        if (d.id === driverId) {
-          const veh = vehicles.find((v) => v.id === vehicleId);
-          return { ...d, assignedVehiclePlate: veh ? veh.plate : null, status: 'On Tour' };
-        }
-        return d;
-      })
-    );
-    if (selectedVehicle?.id === vehicleId) {
-      setSelectedVehicle((prev) =>
-        prev ? { ...prev, assignedDriverId: driverId, assignedDriverName: driverName } : null
-      );
-    }
-    try {
-      await updateVehicleInFirestore(vehicleId, { assignedDriverId: driverId, assignedDriverName: driverName });
-      if (driverId) {
-        const veh = vehicles.find((v) => v.id === vehicleId);
-        await updateDriverInFirestore(driverId, {
-          assignedVehiclePlate: veh ? veh.plate : null,
-          status: 'On Tour',
-        });
-      }
-    } catch {
-      // local state updated
-    }
-    showToast('Driver Assigned', `${driverName} assigned to vehicle`);
-  };
-
-  const handleDeleteVehicle = async (vehicleId: string) => {
-    setVehicles((prev) => prev.filter((v) => v.id !== vehicleId));
-    try {
-      await deleteVehicleFromFirestore(vehicleId);
-      showToast('Vehicle Deleted', 'Vehicle removed from Firestore & active register');
-    } catch {
-      showToast('Vehicle Deleted', 'Vehicle removed from active fleet register');
-    }
-  };
-
-  const handleUpdateVehicle = async (vehicleId: string, updates: Partial<Vehicle>) => {
-    setVehicles((prev) => prev.map((v) => (v.id === vehicleId ? { ...v, ...updates } : v)));
-    if (selectedVehicle?.id === vehicleId) {
-      setSelectedVehicle((prev) => (prev ? { ...prev, ...updates } : null));
-    }
-    try {
-      await updateVehicleInFirestore(vehicleId, updates);
-      showToast('Vehicle Updated', `${updates.plate || 'Vehicle'} saved to Firestore`);
-    } catch {
-      showToast('Vehicle Updated', `${updates.plate || 'Vehicle'} updated in fleet register`);
-    }
-  };
-
-  const handleUpdateDriver = async (driverId: string, updates: Partial<Driver>) => {
-    setDrivers((prev) => prev.map((d) => (d.id === driverId ? { ...d, ...updates } : d)));
-    try {
-      await updateDriverInFirestore(driverId, updates);
-      showToast('Driver Updated', `${updates.name || 'Driver'} saved to Firestore`);
-    } catch {
-      showToast('Driver Updated', `${updates.name || 'Driver'} updated in roster`);
-    }
-  };
-
-  const handleDeleteDriver = async (driverId: string) => {
-    setDrivers((prev) => prev.filter((d) => d.id !== driverId));
-    setVehicles((prev) =>
-      prev.map((v) =>
-        v.assignedDriverId === driverId
-          ? { ...v, assignedDriverId: null, assignedDriverName: 'Unassigned' }
-          : v
-      )
-    );
-    try {
-      await deleteDriverFromFirestore(driverId);
-      showToast('Driver Deleted', 'Driver removed from Firestore & agency roster');
-    } catch {
-      showToast('Driver Deleted', 'Driver removed from agency roster');
-    }
-  };
-
-  const handleUpdateTour = async (tourId: string, updates: Partial<TripTour>) => {
-    setTours((prev) => prev.map((t) => (t.id === tourId ? { ...t, ...updates } : t)));
-    try {
-      await updateTourInFirestore(tourId, updates);
-      showToast('Tour Updated', `${updates.tripCode || 'Tour'} saved to Firestore`);
-    } catch {
-      showToast('Tour Updated', `${updates.tripCode || 'Tour'} updated in manifest`);
-    }
-  };
-
-  const handleDeleteTour = async (tourId: string) => {
-    setTours((prev) => prev.filter((t) => t.id !== tourId));
-    try {
-      await deleteTourFromFirestore(tourId);
-      showToast('Tour Deleted', 'Tour removed from Firestore & manifest');
-    } catch {
-      showToast('Tour Deleted', 'Tour removed from manifest');
-    }
-  };
-
-  const handleExportCsv = () => {
-    const headers = ['Plate', 'Make', 'Model', 'Category', 'Year', 'Fuel', 'Status', 'Driver', 'Odometer(km)', 'Next Service'];
-    const rows = orgVehicles.map((v) => [
-      v.plate,
-      v.make,
-      v.model,
-      `"${v.category}"`,
-      v.year,
-      v.fuelType,
-      v.status,
-      `"${v.assignedDriverName}"`,
-      v.odometer,
-      `"${v.nextService}"`,
-    ]);
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `travora_fleet_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast('Export Successful', 'Fleet vehicle roster exported as CSV');
-  };
-
-  const handleAddFeedback = async (newFeedback: TripFeedback) => {
-    setFeedback((prev) => [newFeedback, ...prev]);
-    try {
-      await addFeedbackToFirestore(newFeedback);
-      showToast('Feedback Logged', `Passenger survey recorded for trip ${newFeedback.tripCode}`);
-    } catch {
-      showToast('Feedback Logged', `Passenger review stored for trip ${newFeedback.tripCode}`);
-    }
-  };
-
-  const getPageHeader = () => {
-    switch (currentTab) {
-      case 'overview':
-        return { title: 'Fleet Overview', subtitle: 'Real-time telemetry, active tours, and fleet health analytics' };
-      case 'drivers':
-        return { title: 'Drivers & Chauffeurs', subtitle: 'Driver profiles, license categories, and assignments' };
-      case 'trips':
-        return { title: 'Trips & Tours', subtitle: 'Current passenger manifest and itinerary schedule' };
-      case 'customers':
-        return { title: 'Customers Directory', subtitle: 'Passenger directory with customer contact numbers and trip itineraries' };
-      case 'fuel':
-        return { title: 'Fuel & Expenses', subtitle: 'Operational fuel receipts and consumption efficiency' };
-      case 'reports':
-        return { title: 'Operational Reports & Analytics', subtitle: 'Audit trips, chauffeur performance, fuel efficiency, and customer reviews' };
-      case 'notifications':
-        return { title: 'Notifications & Alerts', subtitle: 'System broadcasts, maintenance alerts, and driver SOS events' };
-      case 'settings':
-        return { title: 'Agency Settings', subtitle: 'Manage fleet parameters, integrations, and preferences' };
-      default:
-        return { title: 'Vehicles', subtitle: 'Your fleet register and its current status' };
-    }
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem('travora_dashboard_auth');
-    setAuthenticatedUser(null);
-  };
-
-  const { title, subtitle } = getPageHeader();
-
-  if (!authChecked) {
-    return null;
-  }
-
-  if (!authenticatedUser) {
-    return (
-      <DashboardLogin
-        adminUsers={adminUsers}
-        superAdminEmail={superAdminEmail}
-        superAdminPassword={superAdminPassword}
-        onLoginSuccess={(user) => {
-          setAuthenticatedUser(user);
-          if (user.organizationId) {
-            setCurrentOrgId(user.organizationId);
-          }
-        }}
-        isDarkMode={isDarkMode}
-        onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
-      />
-    );
-  }
+export default function HomePage() {
+  const features = [
+    ['Fleet overview and live map', 'See vehicle locations and operational status together so dispatch teams can respond with clearer context.', 'Organization fleet visibility', 'Map, status and assignments'],
+    ['Vehicle management', 'Keep registration profiles, capacity, availability and vehicle status in an organized fleet register.', 'Manage vehicles consistently', 'Profiles, capacity and status'],
+    ['Driver and chauffeur management', 'Maintain driver information and assignment records without relying on separate spreadsheets.', 'Organize people and assignments', 'Profiles and availability'],
+    ['Driver mobile app', 'Give drivers a companion mobile experience connected to their trip information.', 'Keep drivers informed', 'Mobile trip experience'],
+    ['Trip scheduling and dispatch', 'Organize trip details, customer requirements and vehicle and chauffeur assignments.', 'Coordinate daily operations', 'Trips and assignments'],
+    ['Customer management', 'Keep customer profiles and booking history with the trips they relate to.', 'Improve customer follow-up', 'Profiles and booking history'],
+    ['Fuel and running costs', 'Record fuel and operating expenses for more consistent fleet cost visibility.', 'Understand fleet expenditure', 'Fuel and cost records'],
+    ['Maintenance records', 'Track maintenance events and upcoming service needs for the vehicles in your fleet.', 'Plan vehicle care', 'Service history and records'],
+    ['Operational reporting', 'Review fleet activity and export CSV reports for administration and audit processes.', 'Turn records into insight', 'CSV and master reports'],
+  ];
 
   return (
-    <div className="flex min-h-screen w-full bg-[var(--bg-primary)]">
-      <Sidebar
-        currentTab={currentTab}
-        setCurrentTab={setCurrentTab}
-        activeCount={activeFleetCount}
-        inServiceCount={inServiceCount}
-        alertsCount={alertCount}
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header
-          title={title}
-          subtitle={subtitle}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          dateFilter={dateFilter}
-          setDateFilter={setDateFilter}
-          isDarkMode={isDarkMode}
-          toggleDarkMode={() => setIsDarkMode(!isDarkMode)}
-          notificationCount={alertCount}
-          onOpenNotifications={() => setShowNotificationsModal(true)}
-          isFirebaseLive={isFirebaseLive}
-          currentOrg={currentOrg}
-          onLogout={handleLogout}
-        />
-
-        <main className="flex-1 p-6 lg:p-8">
-          {currentTab === 'vehicles' && (
-            <VehiclesTable
-              vehicles={displayedVehicles}
-              onSelectVehicle={(v) => setSelectedVehicle(v)}
-              onEditVehicle={(v) => setEditingVehicle(v)}
-              onDeleteVehicle={handleDeleteVehicle}
-              onOpenAddModal={() => setIsAddModalOpen(true)}
-              onExportCsv={handleExportCsv}
-            />
-          )}
-
-          {currentTab === 'overview' && (
-            <OverviewView
-              vehicles={orgVehicles}
-              tours={orgTours}
-              drivers={orgDrivers}
-              onSelectVehicle={(v) => setSelectedVehicle(v)}
-              onOpenAddTourModal={() => setIsAddTourModalOpen(true)}
-            />
-          )}
-
-          {currentTab === 'drivers' && (
-            <DriversView
-              drivers={orgDrivers}
-              vehicles={orgVehicles}
-              onOpenAddDriverModal={() => setIsAddDriverModalOpen(true)}
-              onEditDriver={(d) => setEditingDriver(d)}
-              onDeleteDriver={handleDeleteDriver}
-            />
-          )}
-
-          {currentTab === 'trips' && (
-            <TripsView
-              tours={orgTours}
-              onOpenAddTourModal={() => setIsAddTourModalOpen(true)}
-              onEditTour={(t) => setEditingTour(t)}
-              onDeleteTour={handleDeleteTour}
-            />
-          )}
-
-          {currentTab === 'customers' && (
-            <CustomersView
-              tours={orgTours}
-              onNavigateToTrips={() => setCurrentTab('trips')}
-            />
-          )}
-
-          {currentTab === 'fuel' && <FuelCostsView fuelLogs={orgFuelLogs} />}
-
-          {currentTab === 'reports' && (
-            <ReportsView
-              trips={orgTours}
-              drivers={orgDrivers}
-              vehicles={orgVehicles}
-              maintenance={orgMaintenance}
-              fuelLogs={orgFuelLogs}
-              feedback={orgFeedback}
-              onAddFeedback={handleAddFeedback}
-              currentOrg={currentOrg}
-            />
-          )}
-
-          {currentTab === 'settings' && (
-            <div className="rounded-2xl border border-slate-200 bg-white px-8 py-12 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
-                <Bell01 className="h-6 w-6" />
+    <>
+      <Header />
+      <main>
+        <section className="relative overflow-hidden border-b border-slate-200 bg-[linear-gradient(180deg,#f8fafc_0%,#ffffff_100%)]">
+          <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 py-16 md:grid-cols-[1fr_1.08fr] md:py-24">
+            <div>
+              <div className="mb-5 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-800">Built for transport operations</div>
+              <h1 className="max-w-[650px] text-4xl font-extrabold leading-[1.08] tracking-[-.04em] text-slate-950 sm:text-5xl md:text-[58px]">Fleet operations management for tour and charter businesses</h1>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">Travora brings vehicles, drivers, trips, customers, costs and maintenance records into one operational workspace.</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href={demoUrl} className="rounded-lg bg-emerald-700 px-6 py-3.5 text-center text-sm font-bold text-white shadow-[0_10px_30px_rgba(4,120,87,.18)] hover:bg-emerald-800">Book a Demo</a>
+                <Link href="#features" className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-center text-sm font-bold text-slate-800 hover:border-slate-400">Explore Features</Link>
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
-              <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500 dark:text-slate-400">
-                Manage fleet parameters, integrations, and preferences for your organization.
-              </p>
-              <div className="mt-5 flex justify-center">
-                <Button color="primary" onPress={() => setCurrentTab('vehicles')}>
-                  Return to Vehicles Register
-                </Button>
-              </div>
+              <p className="mt-5 text-xs font-medium text-slate-500">For tour operators, charter coaches, chauffeur services and corporate transport providers.</p>
             </div>
-          )}
-        </main>
-      </div>
+            <DashboardPreview />
+          </div>
+        </section>
 
-      {/* Modals */}
-      <AddVehicleModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAddVehicle={handleAddVehicle}
-        drivers={orgDrivers}
-        customMakes={customMakes}
-        customCategories={customCategories}
-        onSaveCustomType={handleSaveCustomType}
-      />
+        <section className="border-b border-slate-200">
+          <div className="mx-auto grid max-w-[1180px] gap-5 px-5 py-8 sm:grid-cols-3">
+            {[['Centralized fleet register', 'Vehicle profiles, availability and operational status'], ['Connected trip operations', 'Customer, vehicle and chauffeur coordination'], ['Clear operational records', 'Costs, maintenance and report exports']].map(([title, text]) => (
+              <div key={title} className="border-l-2 border-emerald-600 pl-4"><div className="text-sm font-bold text-slate-900">{title}</div><div className="mt-1 text-sm text-slate-500">{text}</div></div>
+            ))}
+          </div>
+        </section>
 
-      <AddDriverModal
-        isOpen={isAddDriverModalOpen}
-        onClose={() => setIsAddDriverModalOpen(false)}
-        onAddDriver={handleAddDriver}
-        vehicles={orgVehicles}
-        customLicenses={customLicenses}
-        onSaveCustomType={handleSaveCustomType}
-      />
-
-      <AddTripModal
-        isOpen={isAddTourModalOpen}
-        onClose={() => setIsAddTourModalOpen(false)}
-        onAddTour={handleAddTour}
-        vehicles={orgVehicles}
-        drivers={orgDrivers}
-        customClientTypes={customClientTypes}
-        onSaveCustomType={handleSaveCustomType}
-        existingCustomers={knownCustomers}
-      />
-
-      <EditVehicleModal
-        vehicle={editingVehicle}
-        onClose={() => setEditingVehicle(null)}
-        onSaveVehicle={handleUpdateVehicle}
-        drivers={orgDrivers}
-        customMakes={customMakes}
-        customCategories={customCategories}
-        onSaveCustomType={handleSaveCustomType}
-      />
-
-      <EditDriverModal
-        driver={editingDriver}
-        onClose={() => setEditingDriver(null)}
-        onSaveDriver={handleUpdateDriver}
-        vehicles={orgVehicles}
-        customLicenses={customLicenses}
-        onSaveCustomType={handleSaveCustomType}
-      />
-
-      <EditTripModal
-        tour={editingTour}
-        onClose={() => setEditingTour(null)}
-        onSaveTour={handleUpdateTour}
-        vehicles={orgVehicles}
-        drivers={orgDrivers}
-        customClientTypes={customClientTypes}
-        onSaveCustomType={handleSaveCustomType}
-      />
-
-      <VehicleDetailModal
-        vehicle={selectedVehicle}
-        onClose={() => setSelectedVehicle(null)}
-        onUpdateStatus={handleUpdateStatus}
-        onReassignDriver={handleReassignDriver}
-        onDeleteVehicle={handleDeleteVehicle}
-        onEditVehicle={(v) => setEditingVehicle(v)}
-        drivers={orgDrivers}
-      />
-
-      <Modal
-        isOpen={showNotificationsModal}
-        onClose={() => setShowNotificationsModal(false)}
-        title="Fleet Alerts & Notifications"
-        icon={<Bell01 className="h-5 w-5" />}
-        size="sm"
-      >
-        <div className="flex flex-col gap-3">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-800/50 dark:bg-amber-950/30">
-            <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
-              HH-LP 7733 Scania R450 Scheduled Service
-            </div>
-            <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-              Brake rotor replacement due in 2 days. Workshop bay reserved.
+        <section className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="grid gap-12 md:grid-cols-[.85fr_1.15fr]">
+            <div><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Operational problem</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">Fleet operations should not depend on disconnected records.</h2></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {['Vehicle information spread across spreadsheets', 'Unclear and delayed driver assignments', 'Difficulty coordinating multiple trips', 'Disconnected customer and booking records', 'Limited visibility into fuel and running costs', 'Maintenance work recorded inconsistently', 'Time-consuming operational reporting'].map((item) => (
+                <div key={item} className="flex gap-3 rounded-xl border border-slate-200 p-4 text-sm font-medium text-slate-700"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />{item}</div>
+              ))}
             </div>
           </div>
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 dark:border-rose-800/50 dark:bg-rose-950/30">
-            <div className="text-xs font-bold text-rose-800 dark:text-rose-300">
-              K-VL 8840 Bodywork Assessment
-            </div>
-            <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-              Insurance surveyor inspection booked for tomorrow morning.
-            </div>
-          </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-800/50 dark:bg-emerald-950/30">
-            <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-              Pre-Trip Inspection Completed
-            </div>
-            <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-              Lukas Berger verified 6 safety points on Mercedes Sprinter B-MK 4821.
-            </div>
-          </div>
-        </div>
-      </Modal>
+        </section>
 
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed right-6 bottom-6 z-50 flex items-center gap-3 rounded-xl border border-white/10 bg-slate-900 px-5 py-3.5 text-white shadow-2xl animate-fade-in">
-          <CheckCircle className="h-5 w-5 text-emerald-400" />
-          <div>
-            <div className="text-xs font-bold">{toastMessage.title}</div>
-            <div className="text-[11px] text-slate-300">{toastMessage.detail}</div>
+        <section className="bg-slate-950 py-20 text-white">
+          <div className="mx-auto max-w-[1180px] px-5">
+            <div className="max-w-2xl"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-400">Centralized operations</p><h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">One workspace for the work behind every journey.</h2><p className="mt-5 leading-7 text-slate-300">Travora connects day-to-day fleet administration in an organization-level workspace, helping teams move from scattered information to repeatable processes.</p></div>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">{[['Plan', 'Register vehicles, drivers and trip requirements.'], ['Coordinate', 'Assign vehicles and chauffeurs to scheduled operations.'], ['Review', 'Track activity, costs, maintenance and export reports.']].map(([title, text], i) => (<div key={title} className="rounded-2xl border border-slate-800 bg-slate-900 p-6"><div className="text-xs font-bold text-emerald-400">0{i + 1}</div><h3 className="mt-3 text-xl font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-400">{text}</p></div>))}</div>
           </div>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            className="ml-2 text-slate-400 hover:text-white cursor-pointer"
-          >
-            <XClose className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-    </div>
+        </section>
+
+        <section id="features" className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="max-w-2xl"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Product capabilities</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">Operational tools built around the fleet lifecycle.</h2></div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {features.map(([title, description, benefit, detail]) => (
+              <article key={title} className="group rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-[0_16px_50px_rgba(15,23,42,.08)]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><span className="h-4 w-4 rounded border-2 border-current" /></div>
+                <h3 className="mt-5 text-lg font-bold text-slate-950">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+                <div className="mt-5 border-t border-slate-100 pt-4"><div className="text-xs font-bold uppercase tracking-wide text-emerald-700">{benefit}</div><div className="mt-1 text-xs text-slate-500">{detail}</div></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="industries" className="border-y border-slate-200 bg-slate-50 py-20">
+          <div className="mx-auto max-w-[1180px] px-5">
+            <div className="text-center"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Industry solutions</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Designed around passenger transport operations.</h2></div>
+            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{[
+              ['Tour operators', 'Coordinate vehicles and chauffeurs across itineraries and customer groups.'],
+              ['Charter bus companies', 'Maintain coach records and organize vehicle assignments for charter work.'],
+              ['Chauffeur services', 'Manage private transport vehicles, drivers and scheduled trips.'],
+              ['Corporate transport', 'Support organization-level transport operations and administrative reporting.'],
+            ].map(([title, text]) => (<article key={title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200"><h3 className="font-bold text-slate-950">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{text}</p></article>))}</div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="grid gap-12 lg:grid-cols-[.75fr_1.25fr]">
+            <div><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">How it works</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">A practical operational workflow.</h2></div>
+            <ol className="grid gap-3 sm:grid-cols-2">{[
+              ['Add vehicles and drivers', 'Create organization records for the fleet and team.'], ['Organize customer and trip information', 'Keep booking and operational details together.'], ['Assign vehicles and chauffeurs', 'Connect resources to scheduled trips.'], ['Monitor operational activity', 'Review fleet and trip status in the dashboard.'], ['Record expenses and maintenance', 'Maintain running cost and service information.'], ['Review reports', 'Use operational data and CSV exports for administration.'],
+            ].map(([title, text], i) => (<li key={title} className="flex gap-4 rounded-xl border border-slate-200 p-5"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">{i + 1}</span><div><h3 className="text-sm font-bold text-slate-950">{title}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{text}</p></div></li>))}</ol>
+          </div>
+        </section>
+
+        <section className="bg-emerald-950 py-16 text-white"><div className="mx-auto grid max-w-[1180px] gap-8 px-5 md:grid-cols-2"><div><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-400">Product demonstration</p><h2 className="mt-3 text-3xl font-bold">See the complete operational picture after sign-in.</h2></div><div className="text-sm leading-7 text-emerald-50"><p>A Travora demonstration can show the fleet overview, vehicle and driver records, trip assignments, customer directory, fuel and expense tracking, maintenance records and reporting.</p><a href={demoUrl} className="mt-5 inline-block rounded-lg bg-white px-5 py-3 font-bold text-emerald-900">Schedule a Demonstration</a></div></div></section>
+
+        <section className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="mx-auto max-w-3xl text-center"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Frequently asked questions</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Fleet operations questions, answered.</h2></div>
+          <div className="mx-auto mt-10 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">{faqItems.map(([question, answer]) => (<details key={question} className="group py-5"><summary className="cursor-pointer list-none text-base font-bold text-slate-900 marker:hidden">{question}<span className="float-right text-emerald-700">+</span></summary><p className="mt-3 pr-8 text-sm leading-7 text-slate-600">{answer}</p></details>))}</div>
+        </section>
+
+        <section className="mx-auto max-w-[1180px] px-5 pb-20"><div className="rounded-3xl bg-slate-950 px-6 py-12 text-center text-white md:px-12"><h2 className="text-3xl font-bold tracking-tight">Put your fleet operations in one place.</h2><p className="mx-auto mt-4 max-w-xl text-slate-300">Schedule a Travora product demonstration and see how the platform fits your vehicles, drivers and transport workflows.</p><a href={demoUrl} className="mt-7 inline-block rounded-lg bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-400">Book a Demo</a></div></section>
+      </main>
+      <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Travora',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        description: 'Fleet operations management software for tour operators, charter businesses and chauffeur services.',
+        publisher: { '@type': 'Organization', name: 'Anything Ventures', url: 'https://www.anythingventures.in' },
+        offers: { '@type': 'Offer', availability: 'https://schema.org/PreOrder' }
+      }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqItems.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } }))
+      }) }} />
+    </>
   );
 }

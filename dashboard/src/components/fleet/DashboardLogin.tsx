@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Checkbox } from 'react-aria-components';
 import type { AdminUser } from '@/types/fleet';
 import {
@@ -9,7 +8,6 @@ import {
   Mail01,
   Sun,
   Moon01,
-  ShieldTick,
   Eye,
   EyeOff,
   Check,
@@ -143,24 +141,6 @@ export function DashboardLogin({
                     </p>
                   </div>
 
-                  {/* Secondary Admin Portal / SSO Action */}
-                  <Link
-                    href="/admin"
-                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                  >
-                    <ShieldTick className="h-4 w-4 text-slate-500" />
-                    Admin Console (/admin)
-                  </Link>
-
-                  {/* OR Divider */}
-                  <div className="my-5 flex items-center gap-3">
-                    <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      OR
-                    </span>
-                    <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                  </div>
-
                   {/* Login Form */}
                   <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                     <Input
@@ -216,12 +196,6 @@ export function DashboardLogin({
                         )}
                       </Checkbox>
 
-                      <Link
-                        href="/admin"
-                        className="text-xs font-semibold text-slate-600 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400"
-                      >
-                        Forgot password?
-                      </Link>
                     </div>
 
                     <Button type="submit" color="primary" size="lg" className="mt-2 w-full">
