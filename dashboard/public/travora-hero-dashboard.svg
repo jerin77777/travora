@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#0b3d2a" flood-opacity="0.16"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0b3d2a" flood-opacity="0.14"/>
+    </filter>
+    <clipPath id="mapClip"><rect x="276" y="322" width="440" height="408" rx="12"/></clipPath>
+    <clipPath id="frameClip"><rect x="40" y="30" width="1120" height="740" rx="24"/></clipPath>
+  </defs>
+
+  <!-- Window -->
+  <rect x="40" y="30" width="1120" height="740" rx="24" fill="#ffffff" filter="url(#shadow)"/>
+  <rect x="40.5" y="30.5" width="1119" height="739" rx="23.5" fill="none" stroke="#e3e8e5"/>
+
+  <g clip-path="url(#frameClip)">
+    <!-- Sidebar -->
+    <rect x="40" y="30" width="180" height="740" fill="#fafbfa"/>
+    <line x1="220" y1="30" x2="220" y2="770" stroke="#e8ecea"/>
+
+    <!-- Logo -->
+    <g transform="translate(64,58)">
+      <rect width="30" height="30" rx="8" fill="#0f7a4f"/>
+      <path d="M8 21 L12 9 H22 L20 13 H15.5 L14.6 16 H19 L18 19.5 H13.6 L12.6 23 Z" fill="#fff"/>
+      <text x="40" y="21" font-size="19" font-weight="700" fill="#15221b">Travora</text>
+    </g>
+
+    <!-- Nav -->
+    <g font-size="13.5" fill="#5b6a62">
+      <rect x="56" y="112" width="148" height="36" rx="9" fill="#e6f4ec"/>
+      <circle cx="76" cy="130" r="5" fill="none" stroke="#0f7a4f" stroke-width="1.8"/>
+      <text x="92" y="135" fill="#0f7a4f" font-weight="600">Overview</text>
+
+      <circle cx="76" cy="170" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+      <text x="92" y="175">Vehicles</text>
+      <circle cx="76" cy="206" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+      <text x="92" y="211">Drivers</text>
+      <circle cx="76" cy="242" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+      <text x="92" y="247">Trips</text>
+      <circle cx="76" cy="278" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+      <text x="92" y="283">Customers</text>
+      <circle cx="76" cy="314" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+      <text x="92" y="319">Fuel &amp; costs</text>
+      <circle cx="76" cy="350" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+      <text x="92" y="355">Reports</text>
+      <circle cx="76" cy="386" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+      <text x="92" y="391">Settings</text>
+    </g>
+
+    <!-- Fleet status -->
+    <g transform="translate(60,610)">
+      <text x="0" y="0" font-size="12" font-weight="600" fill="#15221b">Fleet status</text>
+      <circle cx="6" cy="26" r="4.5" fill="#0f7a4f"/><text x="18" y="30" font-size="12.5" fill="#5b6a62">On tour</text><text x="140" y="30" font-size="12.5" font-weight="600" fill="#15221b" text-anchor="end">7</text>
+      <circle cx="6" cy="52" r="4.5" fill="#e0a21b"/><text x="18" y="56" font-size="12.5" fill="#5b6a62">In service</text><text x="140" y="56" font-size="12.5" font-weight="600" fill="#15221b" text-anchor="end">2</text>
+      <circle cx="6" cy="78" r="4.5" fill="#d64545"/><text x="18" y="82" font-size="12.5" fill="#5b6a62">Alerts</text><text x="140" y="82" font-size="12.5" font-weight="600" fill="#15221b" text-anchor="end">1</text>
+    </g>
+
+    <!-- Header -->
+    <text x="256" y="82" font-size="26" font-weight="700" fill="#15221b">Fleet overview</text>
+    <rect x="446" y="63" width="150" height="26" rx="13" fill="#e6f4ec"/>
+    <text x="521" y="80.5" font-size="12.5" font-weight="600" fill="#0f7a4f" text-anchor="middle">Alpine Tours GmbH</text>
+    <text x="256" y="106" font-size="13" fill="#7a8780">Live telemetry, active tours and fleet health in one view</text>
+
+    <rect x="850" y="62" width="150" height="34" rx="17" fill="#f3f5f4"/>
+    <circle cx="870" cy="79" r="5" fill="none" stroke="#8a978f" stroke-width="1.6"/>
+    <text x="884" y="83.5" font-size="12.5" fill="#8a978f">Search</text>
+    <rect x="1012" y="62" width="112" height="34" rx="17" fill="#fff" stroke="#dfe5e1"/>
+    <text x="1068" y="83.5" font-size="12.5" fill="#35443b" text-anchor="middle">This month</text>
+
+    <!-- KPI cards -->
+    <g>
+      <rect x="256" y="132" width="214" height="104" rx="14" fill="#fff" stroke="#e3e8e5"/>
+      <text x="274" y="160" font-size="12" fill="#7a8780">Total fleet</text>
+      <text x="274" y="204" font-size="34" font-weight="700" fill="#15221b">24</text>
+      <rect x="378" y="186" width="78" height="22" rx="11" fill="#e6f4ec"/>
+      <text x="417" y="201" font-size="11.5" font-weight="600" fill="#0f7a4f" text-anchor="middle">92% ready</text>
+      <text x="274" y="224" font-size="11.5" fill="#9aa69f">2 in maintenance bay</text>
+
+      <rect x="484" y="132" width="214" height="104" rx="14" fill="#fff" stroke="#e3e8e5"/>
+      <text x="502" y="160" font-size="12" fill="#7a8780">Active tours</text>
+      <text x="502" y="204" font-size="34" font-weight="700" fill="#15221b">7</text>
+      <rect x="614" y="186" width="68" height="22" rx="11" fill="#e8f0fb"/>
+      <text x="648" y="201" font-size="11.5" font-weight="600" fill="#2f6fd0" text-anchor="middle">Live GPS</text>
+      <text x="502" y="224" font-size="11.5" fill="#9aa69f">12 dispatches scheduled today</text>
+
+      <rect x="712" y="132" width="214" height="104" rx="14" fill="#fff" stroke="#e3e8e5"/>
+      <text x="730" y="160" font-size="12" fill="#7a8780">Chauffeurs online</text>
+      <text x="730" y="204" font-size="34" font-weight="700" fill="#15221b">11</text>
+      <rect x="842" y="186" width="68" height="22" rx="11" fill="#e6f4ec"/>
+      <text x="876" y="201" font-size="11.5" font-weight="600" fill="#0f7a4f" text-anchor="middle">Verified</text>
+      <text x="730" y="224" font-size="11.5" fill="#9aa69f">14 drivers on the roster</text>
+
+      <rect x="940" y="132" width="196" height="104" rx="14" fill="#fff" stroke="#e3e8e5"/>
+      <text x="958" y="160" font-size="12" fill="#7a8780">Fleet health</text>
+      <text x="958" y="204" font-size="34" font-weight="700" fill="#15221b">88%</text>
+      <rect x="1050" y="186" width="68" height="22" rx="11" fill="#e6f4ec"/>
+      <text x="1084" y="201" font-size="11.5" font-weight="600" fill="#0f7a4f" text-anchor="middle">+2.4%</text>
+      <text x="958" y="224" font-size="11.5" fill="#9aa69f">Inspection score</text>
+    </g>
+
+    <!-- Map panel -->
+    <rect x="256" y="256" width="480" height="494" rx="16" fill="#fff" stroke="#e3e8e5"/>
+    <text x="276" y="288" font-size="15" font-weight="700" fill="#15221b">Live fleet map</text>
+    <text x="276" y="307" font-size="12" fill="#7a8780">Vehicles positioned across active routes</text>
+    <rect x="552" y="272" width="86" height="30" rx="15" fill="#fff" stroke="#dfe5e1"/>
+    <text x="595" y="291" font-size="12" fill="#35443b" text-anchor="middle">Driver app</text>
+    <rect x="648" y="272" width="72" height="30" rx="15" fill="#0f7a4f"/>
+    <text x="684" y="291" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">Dispatch</text>
+
+    <!-- Map canvas -->
+    <g clip-path="url(#mapClip)">
+      <g transform="translate(40,-78)">
+        <rect x="236" y="400" width="500" height="430" fill="#eef2e9"/>
+        <!-- parks -->
+        <rect x="260" y="420" width="130" height="80" rx="30" fill="#dbe8cf"/>
+        <rect x="560" y="610" width="150" height="90" rx="36" fill="#dbe8cf"/>
+        <rect x="300" y="650" width="110" height="70" rx="28" fill="#e1ecd6"/><rect x="420" y="730" width="170" height="80" rx="30" fill="#dbe8cf"/>
+        <!-- water -->
+        <path d="M236 560 C300 540 360 600 430 580 S560 520 736 570 L736 620 C560 580 500 640 430 636 S300 600 236 612 Z" fill="#cfe3f0"/>
+        <!-- minor roads -->
+        <g stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round">
+          <path d="M236 470 L736 450"/>
+          <path d="M300 400 L335 830"/>
+          <path d="M470 400 L436 830"/>
+          <path d="M640 400 L606 830"/>
+          <path d="M236 700 L736 680"/><path d="M236 780 L736 770"/>
+        </g>
+        <!-- main roads -->
+        <g stroke="#f7d98a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M236 720 C330 640 380 560 470 520 S640 440 736 430"/>
+          <path d="M390 400 C420 480 520 560 540 640 S600 740 620 830"/>
+        </g>
+        <g stroke="#e8c15f" stroke-width="1.2" fill="none" opacity="0.7">
+          <path d="M236 720 C330 640 380 560 470 520 S640 440 736 430"/>
+          <path d="M390 400 C420 480 520 560 540 640 S600 740 620 830"/>
+        </g>
+        <!-- active route -->
+        <path d="M290 700 C350 640 400 580 470 530 S620 450 700 440" fill="none" stroke="#0f7a4f" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <path d="M410 410 C430 480 520 560 545 640" fill="none" stroke="#2f6fd0" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+
+        <!-- Vehicle markers -->
+        <g>
+          <circle cx="470" cy="530" r="20" fill="#0f7a4f" opacity="0.15"/>
+          <circle cx="470" cy="530" r="11" fill="#0f7a4f" stroke="#fff" stroke-width="3"/>
+          <circle cx="620" cy="466" r="11" fill="#0f7a4f" stroke="#fff" stroke-width="3"/>
+          <circle cx="345" cy="640" r="11" fill="#0f7a4f" stroke="#fff" stroke-width="3"/>
+          <circle cx="470" cy="478" r="20" fill="#2f6fd0" opacity="0.15"/>
+          <circle cx="470" cy="478" r="11" fill="#2f6fd0" stroke="#fff" stroke-width="3"/>
+          <circle cx="545" cy="640" r="11" fill="#2f6fd0" stroke="#fff" stroke-width="3"/>
+          <circle cx="690" cy="620" r="11" fill="#e0a21b" stroke="#fff" stroke-width="3"/>
+          <circle cx="280" cy="520" r="11" fill="#d64545" stroke="#fff" stroke-width="3"/>
+        </g>
+
+        <!-- Vehicle callout -->
+        <g filter="url(#soft)" transform="translate(440,420)">
+          <rect width="196" height="58" rx="12" fill="#fff"/>
+          <text x="28" y="24" font-size="12.5" font-weight="700" fill="#15221b">B-MK 4821 · Lukas Berger</text>
+          <text x="28" y="43" font-size="11.5" fill="#7a8780">Neuschwanstein day tour</text>
+          <circle cx="14" cy="20" r="4.5" fill="#0f7a4f"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Dispatches panel -->
+    <rect x="752" y="256" width="384" height="494" rx="16" fill="#fff" stroke="#e3e8e5"/>
+    <text x="772" y="288" font-size="15" font-weight="700" fill="#15221b">Active dispatches</text>
+    <rect x="1054" y="272" width="64" height="26" rx="13" fill="#e8f0fb"/>
+    <text x="1086" y="289" font-size="11.5" font-weight="600" fill="#2f6fd0" text-anchor="middle">7 tours</text>
+
+    <!-- Dispatch 1 (selected) -->
+    <rect x="772" y="316" width="344" height="116" rx="12" fill="#f4fbf7" stroke="#0f7a4f" stroke-width="1.5"/>
+    <text x="788" y="341" font-size="11.5" font-weight="600" fill="#7a8780">TRV-8921</text>
+    <rect x="1030" y="327" width="74" height="22" rx="11" fill="#e6f4ec"/>
+    <text x="1067" y="342" font-size="11" font-weight="600" fill="#0f7a4f" text-anchor="middle">In progress</text>
+    <text x="788" y="368" font-size="14" font-weight="700" fill="#15221b">Bavarian castles day tour</text>
+    <text x="788" y="389" font-size="12" fill="#7a8780">Munich Central → Hohenschwangau</text>
+    <rect x="788" y="404" width="312" height="6" rx="3" fill="#dcebe2"/>
+    <rect x="788" y="404" width="190" height="6" rx="3" fill="#0f7a4f"/>
+    <text x="788" y="424" font-size="11.5" fill="#7a8780">B-MK 4821</text>
+    <text x="1100" y="424" font-size="11.5" fill="#35443b" text-anchor="end">Lukas Berger</text>
+
+    <!-- Dispatch 2 -->
+    <rect x="772" y="446" width="344" height="116" rx="12" fill="#fff" stroke="#e3e8e5"/>
+    <text x="788" y="471" font-size="11.5" font-weight="600" fill="#7a8780">TRV-8922</text>
+    <rect x="1030" y="457" width="74" height="22" rx="11" fill="#e6f4ec"/>
+    <text x="1067" y="472" font-size="11" font-weight="600" fill="#0f7a4f" text-anchor="middle">In progress</text>
+    <text x="788" y="498" font-size="14" font-weight="700" fill="#15221b">VIP airport transfer</text>
+    <text x="788" y="519" font-size="12" fill="#7a8780">BER Airport → Hotel Adlon Kempinski</text>
+    <rect x="788" y="534" width="312" height="6" rx="3" fill="#dcebe2"/>
+    <rect x="788" y="534" width="110" height="6" rx="3" fill="#0f7a4f"/>
+    <text x="788" y="554" font-size="11.5" fill="#7a8780">B-TR 4410</text>
+    <text x="1100" y="554" font-size="11.5" fill="#35443b" text-anchor="end">Marco Rossi</text>
+
+    <!-- Dispatch 3 -->
+    <rect x="772" y="576" width="344" height="116" rx="12" fill="#fff" stroke="#e3e8e5"/>
+    <text x="788" y="601" font-size="11.5" font-weight="600" fill="#7a8780">TRV-8923</text>
+    <rect x="1030" y="587" width="74" height="22" rx="11" fill="#fdf3dc"/>
+    <text x="1067" y="602" font-size="11" font-weight="600" fill="#a8740c" text-anchor="middle">Scheduled</text>
+    <text x="788" y="628" font-size="14" font-weight="700" fill="#15221b">Rhine Valley wine tasting</text>
+    <text x="788" y="649" font-size="12" fill="#7a8780">Frankfurt → Rüdesheim am Rhein</text>
+    <rect x="788" y="664" width="312" height="6" rx="3" fill="#ece8dc"/>
+    <text x="788" y="684" font-size="11.5" fill="#7a8780">B-CH 2207</text>
+    <text x="1100" y="684" font-size="11.5" fill="#35443b" text-anchor="end">Anna Keller</text>
+
+    <!-- Fade at bottom of list -->
+    <text x="944" y="728" font-size="12" fill="#0f7a4f" text-anchor="middle" font-weight="600">View all 7 dispatches</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1YmVhOTNjMy1mZTQ2LTRmNWQtOGRmYi05NGY5MTAxMTE2MzcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLap6PcUI7UN3vP7dUcXwa8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiNjBiYmEwYi03MmY3LTQ3ZDctOWQzMS1iODk0MTM4ZDZkNjBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNojDl5UV4Nq3t2PY3NctYyjQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggVL5I64CuJv0cVNgyBhzDz5zOaARTMTeCIpgIozXptpWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFPDmcLIan8sTao9r0LOUIcAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFqDGyNkklqZ8kwBqzGztoR8Q0jvV7fT+E4sTvUVgTZRZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTWpZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjViZWE5M2MzLWZlNDYtNGY1ZC04ZGZiLTk0ZjkxMDExMTYzNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjYwMzBhOGQ3LWVhNzktNGFjNC04ZDY0LWZlMGUwYTYzMGMwY3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBUvkjrgK4m/RxU2DIGHMPPnM5oBFMxN4IimAijNem2laJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggNz6muKkNUsB05d+XnBzx9GBnO/cSOcW5NsAsMu6m+RKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggW5sp0bpzuNhZv5Nf6698ID7S3Ib03xno4Q+S+H3/YKN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOZAfRY9v393UnNtcOG/WJ30KoXRb9tNSjeLOo4WNMunxaxHE0A45HrnkD61eLs6z2qtaTSTufrAapao3ewd+rA=</c2pa:manifest></metadata></svg>

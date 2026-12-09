@@ -1,321 +1,195 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
-import {
-  Truck01,
-  MarkerPin01,
-  Users01,
-  BarChart03,
-  Building02,
-  LogIn01,
-  CheckCircle,
-} from '@untitledui/icons';
-import { Fuel } from 'lucide-react';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://travoravoyages.com'),
-  title: 'Travora Fleet Intelligence — Real-Time Fleet, Dispatch & Telemetry Platform',
-  description:
-    'Unified multi-organization fleet management platform for touring coaches, executive vans, live GPS telemetry, chauffeur dispatch, fuel tracking, and audit reporting.',
-  keywords: [
-    'fleet management',
-    'GPS telemetry',
-    'chauffeur dispatch',
-    'touring fleet',
-    'vehicle compliance',
-    'fuel expense tracking',
-    'Travora',
-  ],
-  authors: [{ name: 'Travora Fleet Intelligence' }],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-    },
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    title: 'Travora Fleet Intelligence — Fleet Operations & Live Telemetry',
-    description:
-      'Every vehicle, trip, and cost — one dashboard. Manage multi-organization fleets, live OpenStreetMap telemetry, drivers, and compliance in real time.',
-    siteName: 'Travora Fleet Intelligence',
-    images: [
-      {
-        url: '/login-hero.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Travora Fleet Hub Aerial View',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Travora Fleet Intelligence — Fleet Operations & Live Telemetry',
-    description:
-      'Real-time fleet management, GPS telemetry, chauffeur dispatch, and operational reporting.',
-    images: ['/login-hero.jpg'],
-  },
+  title: 'Fleet Operations Management for Tour and Charter Companies',
+  description: 'Travora centralizes vehicles, drivers, trip dispatch, customer records, fuel costs, maintenance and fleet reporting for transport businesses.',
+  alternates: { canonical: '/' },
 };
 
-const FEATURES = [
-  {
-    title: 'Live GPS Telemetry',
-    description:
-      'Real-time vehicle tracking on OpenStreetMap powered by MongoDB telemetry ingestion with zero Firestore write overhead.',
-    icon: MarkerPin01,
-  },
-  {
-    title: 'Fleet & Compliance Register',
-    description:
-      'Track vehicle health scores, odometers, insurance expiries, and Cloudflare R2 compliance documents in one place.',
-    icon: Truck01,
-  },
-  {
-    title: 'Chauffeur & Driver Roster',
-    description:
-      'Manage driver licenses, ratings, vehicle assignments, and instant FCM V1 trip dispatch notifications.',
-    icon: Users01,
-  },
-  {
-    title: 'Multi-Organization Isolation',
-    description:
-      'Provision isolated organization IDs via the Admin Portal so each regional branch sees only its own fleet.',
-    icon: Building02,
-  },
-  {
-    title: 'Fuel & Expense Audits',
-    description:
-      'Monitor fuel station receipts, per-litre efficiency, and operational expenditure across your fleet.',
-    icon: Fuel,
-  },
-  {
-    title: 'Executive CSV Reporting',
-    description:
-      'Export RFC 4180 compliant reports for trips, drivers, fuel logs, and customer feedback with one click.',
-    icon: BarChart03,
-  },
+const demoUrl = '/book-demo';
+
+const faqItems = [
+  ['What is Travora?', 'Travora is fleet operations management software for tour operators, charter businesses, chauffeur services and other passenger transport companies.'],
+  ['Is Travora only a GPS tracking application?', 'No. Travora also organizes vehicle records, driver assignments, trips, customers, fuel costs, maintenance and operational reports.'],
+  ['Can tour operators manage different vehicles in one workspace?', 'Yes. Travora provides an organization-level workspace for registering vehicles and reviewing fleet availability and operational status.'],
+  ['Does Travora include a driver application?', 'Travora includes a companion experience for drivers. The available scope should be confirmed during a product demonstration.'],
+  ['Can I schedule trips and assign vehicles and drivers?', 'Yes. Trip information can be organized with vehicle and chauffeur assignments in the Travora dashboard.'],
+  ['How does Travora help with fleet costs?', 'Users can record fuel expenses and running costs, keeping operational costs connected to the fleet and organization records.'],
+  ['Can maintenance records be organized?', 'Travora provides maintenance records and vehicle service tracking for planned and completed operational activity.'],
+  ['Can reports be exported?', 'Travora includes operational reporting and CSV exports for data used in fleet administration and audit work.'],
 ];
 
+function DashboardPreview() {
+  return (
+    <div className="mx-auto w-full max-w-[680px] overflow-hidden rounded-[20px] border border-slate-200 bg-white p-2 shadow-[0_30px_80px_rgba(15,23,42,.16)]">
+      <div className="overflow-hidden rounded-[14px] border border-slate-200">
+        <Image
+          src="/travora-hero-dashboard.svg"
+          alt="Travora fleet overview dashboard with vehicle status, fleet map and active dispatches"
+          width={1200}
+          height={800}
+          priority
+          unoptimized
+          sizes="(max-width: 768px) 100vw, 55vw"
+          className="h-auto w-full"
+        />
+      </div>
+    </div>
+  );
+}
+
+function Header() {
+  return (
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between px-5">
+        <Link href="/" aria-label="Travora home"><img src="/logo.png" alt="Travora" className="h-9 object-contain" /></Link>
+        <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex" aria-label="Main navigation">
+          <Link href="/#features" className="hover:text-emerald-700">Features</Link>
+          <Link href="/#industries" className="hover:text-emerald-700">Industries</Link>
+          <Link href="/docs" className="hover:text-emerald-700">Documentation</Link>
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard" className="hidden px-3 py-2 text-sm font-semibold text-slate-700 sm:block">Sign in</Link>
+          <a href={demoUrl} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800">Book a Demo</a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
+      <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 md:grid-cols-[1.5fr_1fr_1fr]">
+        <div><img src="/logo-white.png" alt="Travora" className="h-9" /><p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">Fleet operations management software for tour operators, charter businesses and chauffeur services.</p></div>
+        <div><div className="text-sm font-bold text-white">Product</div><div className="mt-4 flex flex-col gap-3 text-sm"><Link href="/fleet-management-software">Fleet Management Software</Link><Link href="/#features">Features</Link><Link href="/dashboard">Sign in</Link></div></div>
+        <div><div className="text-sm font-bold text-white">Learn</div><div className="mt-4 flex flex-col gap-3 text-sm"><Link href="/docs">Platform documentation</Link><Link href="/#industries">Industry solutions</Link><a href={demoUrl}>Contact Anything Ventures</a></div></div>
+      </div>
+      <div className="border-t border-slate-800"><div className="mx-auto max-w-[1180px] px-5 py-5 text-xs text-slate-500">© 2026 Travora. Developed by Anything Ventures.</div></div>
+    </footer>
+  );
+}
+
 export default function HomePage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Travora Fleet Intelligence',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    description:
-      'Multi-organization fleet management, live GPS telemetry, chauffeur dispatch, and operational analytics platform.',
-  };
+  const features = [
+    ['Fleet overview and live map', 'See vehicle locations and operational status together so dispatch teams can respond with clearer context.', 'Organization fleet visibility', 'Map, status and assignments'],
+    ['Vehicle management', 'Keep registration profiles, capacity, availability and vehicle status in an organized fleet register.', 'Manage vehicles consistently', 'Profiles, capacity and status'],
+    ['Driver and chauffeur management', 'Maintain driver information and assignment records without relying on separate spreadsheets.', 'Organize people and assignments', 'Profiles and availability'],
+    ['Driver mobile app', 'Give drivers a companion mobile experience connected to their trip information.', 'Keep drivers informed', 'Mobile trip experience'],
+    ['Trip scheduling and dispatch', 'Organize trip details, customer requirements and vehicle and chauffeur assignments.', 'Coordinate daily operations', 'Trips and assignments'],
+    ['Customer management', 'Keep customer profiles and booking history with the trips they relate to.', 'Improve customer follow-up', 'Profiles and booking history'],
+    ['Fuel and running costs', 'Record fuel and operating expenses for more consistent fleet cost visibility.', 'Understand fleet expenditure', 'Fuel and cost records'],
+    ['Maintenance records', 'Track maintenance events and upcoming service needs for the vehicles in your fleet.', 'Plan vehicle care', 'Service history and records'],
+    ['Operational reporting', 'Review fleet activity and export CSV reports for administration and audit processes.', 'Turn records into insight', 'CSV and master reports'],
+  ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-white">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Sticky Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt="Travora Fleet Intelligence"
-              className="h-9 object-contain dark:hidden"
-            />
-            <img
-              src="/logo-white.png"
-              alt="Travora Fleet Intelligence"
-              className="hidden h-9 object-contain dark:block"
-            />
-            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800">
-              Fleet
-            </span>
-          </Link>
-
-          <nav aria-label="Primary" className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex dark:text-slate-300">
-            <a href="#features" className="transition-colors hover:text-emerald-700 dark:hover:text-emerald-400">
-              Features
-            </a>
-            <a href="#platform" className="transition-colors hover:text-emerald-700 dark:hover:text-emerald-400">
-              Platform
-            </a>
-            <Link href="/docs" className="transition-colors hover:text-emerald-700 dark:hover:text-emerald-400">
-              Docs
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-            >
-              <LogIn01 className="h-4 w-4" />
-              Log in
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-            <div className="flex flex-col items-start">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Real-Time Fleet Operations &amp; Telemetry
-              </span>
-
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[52px] lg:leading-[1.1] dark:text-white">
-                Every vehicle, trip, and cost —{' '}
-                <span className="text-emerald-700 dark:text-emerald-400">one dashboard.</span>
-              </h1>
-
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                Travora keeps your fleet operations, live GPS tracking, chauffeur dispatch, and
-                running costs in sync across every organization branch in real time.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-                >
-                  <LogIn01 className="h-4 w-4" />
-                  Log in to Dashboard
-                </Link>
-                <a
-                  href="#features"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  Explore Capabilities
-                </a>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-6 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-emerald-600" />
-                  Multi-Org RBAC
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-emerald-600" />
-                  MongoDB GPS Telemetry
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="h-4 w-4 text-emerald-600" />
-                  Cloudflare R2 Storage
-                </span>
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-2xl dark:border-slate-800">
-              <img
-                src="/login-hero.jpg"
-                alt="Travora Fleet Hub aerial view showing commercial coaches and logistics bays"
-                className="aspect-[4/3] w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
-              <div className="absolute right-6 bottom-6 left-6 flex items-center justify-between rounded-xl border border-white/15 bg-slate-950/70 px-4 py-3 text-white backdrop-blur-md">
-                <div>
-                  <div className="text-xs font-bold">Live Operations Ready</div>
-                  <div className="text-[11px] text-slate-300">
-                    OpenStreetMap Telemetry • FCM V1 Dispatch
-                  </div>
-                </div>
-                <Link
-                  href="/dashboard"
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
-                >
-                  Sign in
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Features Grid */}
-        <section
-          id="features"
-          className="border-t border-slate-200 bg-slate-50/70 py-16 lg:py-24 dark:border-slate-800 dark:bg-slate-900/40"
-        >
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Platform Capabilities
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Built for modern touring &amp; charter fleets
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Everything your dispatchers, fleet managers, and regional administrators need in one
-                unified workspace.
-              </p>
-            </div>
-
-            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((feat) => {
-                const Icon = feat.icon;
-                return (
-                  <article
-                    key={feat.title}
-                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
-                  >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/50 dark:text-emerald-400">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
-                      {feat.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {feat.description}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Bottom CTA */}
-        <section id="platform" className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-slate-900 px-8 py-10 text-white sm:flex-row sm:items-center dark:border-slate-800">
+    <>
+      <Header />
+      <main>
+        <section className="relative overflow-hidden border-b border-slate-200 bg-[linear-gradient(180deg,#f8fafc_0%,#ffffff_100%)]">
+          <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 py-16 md:grid-cols-[1fr_1.08fr] md:py-24">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">
-                Ready to manage your organization&apos;s fleet?
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-300">
-                Sign in with your organization account to access vehicles, drivers, and live tours.
-              </p>
+              <div className="mb-5 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-800">Built for transport operations</div>
+              <h1 className="max-w-[650px] text-4xl font-extrabold leading-[1.08] tracking-[-.04em] text-slate-950 sm:text-5xl md:text-[58px]">Fleet operations management for tour and charter businesses</h1>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">Travora brings vehicles, drivers, trips, customers, costs and maintenance records into one operational workspace.</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href={demoUrl} className="rounded-lg bg-emerald-700 px-6 py-3.5 text-center text-sm font-bold text-white shadow-[0_10px_30px_rgba(4,120,87,.18)] hover:bg-emerald-800">Book a Demo</a>
+                <Link href="#features" className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-center text-sm font-bold text-slate-800 hover:border-slate-400">Explore Features</Link>
+              </div>
+              <p className="mt-5 text-xs font-medium text-slate-500">For tour operators, charter coaches, chauffeur services and corporate transport providers.</p>
             </div>
-            <Link
-              href="/dashboard"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-500"
-            >
-              <LogIn01 className="h-4 w-4" />
-              Log in now
-            </Link>
+            <DashboardPreview />
           </div>
         </section>
-      </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-8 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-slate-500 lg:px-8 dark:text-slate-400">
-          <span>&copy; 2026 Travora Fleet Intelligence. All rights reserved.</span>
-          <div className="flex items-center gap-6">
-            <Link href="/docs" className="hover:text-emerald-700 dark:hover:text-emerald-400">
-              Documentation
-            </Link>
-            <Link href="/dashboard" className="hover:text-emerald-700 dark:hover:text-emerald-400">
-              Dashboard Login
-            </Link>
+        <section className="border-b border-slate-200">
+          <div className="mx-auto grid max-w-[1180px] gap-5 px-5 py-8 sm:grid-cols-3">
+            {[['Centralized fleet register', 'Vehicle profiles, availability and operational status'], ['Connected trip operations', 'Customer, vehicle and chauffeur coordination'], ['Clear operational records', 'Costs, maintenance and report exports']].map(([title, text]) => (
+              <div key={title} className="border-l-2 border-emerald-600 pl-4"><div className="text-sm font-bold text-slate-900">{title}</div><div className="mt-1 text-sm text-slate-500">{text}</div></div>
+            ))}
           </div>
-        </div>
-      </footer>
-    </div>
+        </section>
+
+        <section className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="grid gap-12 md:grid-cols-[.85fr_1.15fr]">
+            <div><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Operational problem</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">Fleet operations should not depend on disconnected records.</h2></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {['Vehicle information spread across spreadsheets', 'Unclear and delayed driver assignments', 'Difficulty coordinating multiple trips', 'Disconnected customer and booking records', 'Limited visibility into fuel and running costs', 'Maintenance work recorded inconsistently', 'Time-consuming operational reporting'].map((item) => (
+                <div key={item} className="flex gap-3 rounded-xl border border-slate-200 p-4 text-sm font-medium text-slate-700"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />{item}</div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-slate-950 py-20 text-white">
+          <div className="mx-auto max-w-[1180px] px-5">
+            <div className="max-w-2xl"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-400">Centralized operations</p><h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">One workspace for the work behind every journey.</h2><p className="mt-5 leading-7 text-slate-300">Travora connects day-to-day fleet administration in an organization-level workspace, helping teams move from scattered information to repeatable processes.</p></div>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">{[['Plan', 'Register vehicles, drivers and trip requirements.'], ['Coordinate', 'Assign vehicles and chauffeurs to scheduled operations.'], ['Review', 'Track activity, costs, maintenance and export reports.']].map(([title, text], i) => (<div key={title} className="rounded-2xl border border-slate-800 bg-slate-900 p-6"><div className="text-xs font-bold text-emerald-400">0{i + 1}</div><h3 className="mt-3 text-xl font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-400">{text}</p></div>))}</div>
+          </div>
+        </section>
+
+        <section id="features" className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="max-w-2xl"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Product capabilities</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">Operational tools built around the fleet lifecycle.</h2></div>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {features.map(([title, description, benefit, detail]) => (
+              <article key={title} className="group rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-[0_16px_50px_rgba(15,23,42,.08)]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><span className="h-4 w-4 rounded border-2 border-current" /></div>
+                <h3 className="mt-5 text-lg font-bold text-slate-950">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+                <div className="mt-5 border-t border-slate-100 pt-4"><div className="text-xs font-bold uppercase tracking-wide text-emerald-700">{benefit}</div><div className="mt-1 text-xs text-slate-500">{detail}</div></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="industries" className="border-y border-slate-200 bg-slate-50 py-20">
+          <div className="mx-auto max-w-[1180px] px-5">
+            <div className="text-center"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Industry solutions</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Designed around passenger transport operations.</h2></div>
+            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{[
+              ['Tour operators', 'Coordinate vehicles and chauffeurs across itineraries and customer groups.'],
+              ['Charter bus companies', 'Maintain coach records and organize vehicle assignments for charter work.'],
+              ['Chauffeur services', 'Manage private transport vehicles, drivers and scheduled trips.'],
+              ['Corporate transport', 'Support organization-level transport operations and administrative reporting.'],
+            ].map(([title, text]) => (<article key={title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200"><h3 className="font-bold text-slate-950">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{text}</p></article>))}</div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="grid gap-12 lg:grid-cols-[.75fr_1.25fr]">
+            <div><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">How it works</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">A practical operational workflow.</h2></div>
+            <ol className="grid gap-3 sm:grid-cols-2">{[
+              ['Add vehicles and drivers', 'Create organization records for the fleet and team.'], ['Organize customer and trip information', 'Keep booking and operational details together.'], ['Assign vehicles and chauffeurs', 'Connect resources to scheduled trips.'], ['Monitor operational activity', 'Review fleet and trip status in the dashboard.'], ['Record expenses and maintenance', 'Maintain running cost and service information.'], ['Review reports', 'Use operational data and CSV exports for administration.'],
+            ].map(([title, text], i) => (<li key={title} className="flex gap-4 rounded-xl border border-slate-200 p-5"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-bold text-white">{i + 1}</span><div><h3 className="text-sm font-bold text-slate-950">{title}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{text}</p></div></li>))}</ol>
+          </div>
+        </section>
+
+        <section className="bg-emerald-950 py-16 text-white"><div className="mx-auto grid max-w-[1180px] gap-8 px-5 md:grid-cols-2"><div><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-400">Product demonstration</p><h2 className="mt-3 text-3xl font-bold">See the complete operational picture after sign-in.</h2></div><div className="text-sm leading-7 text-emerald-50"><p>A Travora demonstration can show the fleet overview, vehicle and driver records, trip assignments, customer directory, fuel and expense tracking, maintenance records and reporting.</p><a href={demoUrl} className="mt-5 inline-block rounded-lg bg-white px-5 py-3 font-bold text-emerald-900">Schedule a Demonstration</a></div></div></section>
+
+        <section className="mx-auto max-w-[1180px] px-5 py-20">
+          <div className="mx-auto max-w-3xl text-center"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Frequently asked questions</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Fleet operations questions, answered.</h2></div>
+          <div className="mx-auto mt-10 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">{faqItems.map(([question, answer]) => (<details key={question} className="group py-5"><summary className="cursor-pointer list-none text-base font-bold text-slate-900 marker:hidden">{question}<span className="float-right text-emerald-700">+</span></summary><p className="mt-3 pr-8 text-sm leading-7 text-slate-600">{answer}</p></details>))}</div>
+        </section>
+
+        <section className="mx-auto max-w-[1180px] px-5 pb-20"><div className="rounded-3xl bg-slate-950 px-6 py-12 text-center text-white md:px-12"><h2 className="text-3xl font-bold tracking-tight">Put your fleet operations in one place.</h2><p className="mx-auto mt-4 max-w-xl text-slate-300">Schedule a Travora product demonstration and see how the platform fits your vehicles, drivers and transport workflows.</p><a href={demoUrl} className="mt-7 inline-block rounded-lg bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-400">Book a Demo</a></div></section>
+      </main>
+      <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Travora',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        description: 'Fleet operations management software for tour operators, charter businesses and chauffeur services.',
+        publisher: { '@type': 'Organization', name: 'Anything Ventures', url: 'https://www.anythingventures.in' },
+        offers: { '@type': 'Offer', availability: 'https://schema.org/PreOrder' }
+      }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqItems.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } }))
+      }) }} />
+    </>
   );
 }

@@ -16,7 +16,10 @@ import {
 import { Fuel } from 'lucide-react';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://travoravoyages.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://travora.anythingventures.in'),
+  alternates: {
+    canonical: '/docs',
+  },
   title: 'User Guide | Travora Fleet Intelligence',
   description:
     'Customer user guide for Travora Fleet Intelligence: signing in, live fleet map, managing vehicles and drivers, trip dispatch, fuel and maintenance tracking, and CSV reports.',

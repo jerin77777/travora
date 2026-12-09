@@ -15,8 +15,30 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Travora Fleet Intelligence — Operations Dashboard',
-  description: 'Multi-organization fleet management, live GPS telemetry, dispatch, maintenance, and analytics platform.',
+  metadataBase: new URL('https://travora.anythingventures.in'),
+  title: {
+    default: 'Travora — Fleet Operations Management Software',
+    template: '%s | Travora',
+  },
+  description: 'Travora helps tour operators and charter businesses manage vehicles, drivers, trips, expenses, maintenance and operational reports.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: '/',
+    siteName: 'Travora',
+    title: 'Travora — Fleet Operations Management Software',
+    description: 'Centralize fleet, driver, trip, expense and maintenance operations for touring and charter businesses.',
+    images: [{ url: '/login-hero.jpg', width: 1200, height: 630, alt: 'Travora fleet operations' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Travora — Fleet Operations Management Software',
+    description: 'Centralize fleet, driver, trip, expense and maintenance operations.',
+    images: ['/login-hero.jpg'],
+  },
   icons: {
     icon: '/favicon.svg',
   },
