@@ -1,0 +1,3 @@
+{
+  "/api/telemetry/ping/route": "app/api/telemetry/ping/route.js"
+}

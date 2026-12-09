@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Checkbox } from 'react-aria-components';
 import type { AdminUser } from '@/types/fleet';
 import {
@@ -107,8 +108,14 @@ export function DashboardLogin({
       <div className="grid min-h-screen w-full grid-cols-1 bg-white lg:grid-cols-2 dark:bg-slate-950">
         {/* Left Column: Clean Untitled UI Form */}
         <div className="relative flex flex-col justify-between px-6 py-8 sm:px-12">
-          {/* Top-right Theme Toggle */}
+          {/* Top-right Home Link & Theme Toggle */}
           <div className="flex items-center justify-end gap-2">
+            <Link
+              href="/"
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            >
+              Home
+            </Link>
             <button
               type="button"
               onClick={onToggleDarkMode}
@@ -196,6 +203,15 @@ export function DashboardLogin({
                         )}
                       </Checkbox>
 
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setError('Please contact your fleet administrator to reset your password.')
+                        }
+                        className="text-xs font-semibold text-slate-600 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400 cursor-pointer"
+                      >
+                        Forgot password?
+                      </button>
                     </div>
 
                     <Button type="submit" color="primary" size="lg" className="mt-2 w-full">

@@ -1,0 +1,9 @@
+{
+  "[project]/src/components/fleet/OpenStreetMap.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/fleet/OpenStreetMap.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/1a7g_leaflet_dist_leaflet-src_0dmdzsshxey_1.js",
+      "static/chunks/src_components_fleet_OpenStreetMap_tsx_04g6l65l-aplt._.js"
+    ]
+  }
+}
