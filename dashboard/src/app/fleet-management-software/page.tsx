@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/fleet-management-software' },
 };
 
-const demoUrl = 'https://www.anythingventures.in/contact';
+const demoUrl = '/book-demo';
 
 const faqs = [
   ['What is fleet management software?', 'Fleet management software is a central system used to organize vehicles, drivers, trips, operational costs, maintenance records and fleet reports.'],

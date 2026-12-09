@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-const demoUrl = 'https://www.anythingventures.in/contact';
+const demoUrl = '/book-demo';
 
 const faqItems = [
   ['What is Travora?', 'Travora is fleet operations management software for tour operators, charter businesses, chauffeur services and other passenger transport companies.'],
@@ -22,55 +23,18 @@ const faqItems = [
 
 function DashboardPreview() {
   return (
-    <div className="relative mx-auto max-w-[560px] rounded-[20px] border border-slate-200 bg-white p-2 shadow-[0_30px_80px_rgba(15,23,42,.16)]">
+    <div className="mx-auto w-full max-w-[680px] overflow-hidden rounded-[20px] border border-slate-200 bg-white p-2 shadow-[0_30px_80px_rgba(15,23,42,.16)]">
       <div className="overflow-hidden rounded-[14px] border border-slate-200">
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          </div>
-          <div className="h-2 w-24 rounded-full bg-slate-100" />
-        </div>
-        <div className="grid grid-cols-[76px_1fr]">
-          <div className="border-r border-slate-200 bg-slate-950 p-3">
-            <img src="/logo-white.png" alt="Travora" className="mb-5 h-6 w-full object-contain object-left" />
-            {['Overview', 'Vehicles', 'Drivers', 'Trips', 'Reports'].map((item, index) => (
-              <div key={item} className={`mb-2 rounded px-2 py-1.5 text-[8px] ${index === 1 ? 'bg-emerald-500 text-white' : 'text-slate-400'}`}>{item}</div>
-            ))}
-          </div>
-          <div className="bg-slate-50 p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <div><div className="text-xs font-bold text-slate-900">Fleet overview</div><div className="mt-1 h-1.5 w-24 rounded bg-slate-200" /></div>
-              <div className="rounded-md bg-emerald-700 px-2 py-1.5 text-[8px] font-bold text-white">Add vehicle</div>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {[['Active fleet', '18'], ['On trip', '12'], ['In service', '3']].map(([label, value]) => (
-                <div key={label} className="rounded-lg border border-slate-200 bg-white p-2">
-                  <div className="text-[8px] text-slate-500">{label}</div>
-                  <div className="mt-1 text-sm font-bold text-slate-900">{value}</div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-3 grid grid-cols-[1.2fr_.8fr] gap-2">
-              <div className="h-32 rounded-lg border border-slate-200 bg-white p-2">
-                <div className="text-[8px] font-bold text-slate-700">Fleet locations</div>
-                <div className="relative mt-2 h-24 overflow-hidden rounded bg-emerald-50">
-                  <div className="absolute left-[22%] top-[35%] h-2 w-2 rounded-full bg-emerald-600 ring-4 ring-emerald-100" />
-                  <div className="absolute left-[58%] top-[22%] h-2 w-2 rounded-full bg-emerald-600 ring-4 ring-emerald-100" />
-                  <div className="absolute left-[72%] top-[62%] h-2 w-2 rounded-full bg-amber-500 ring-4 ring-amber-100" />
-                  <div className="absolute bottom-3 left-3 h-1 w-20 rounded bg-slate-200" />
-                </div>
-              </div>
-              <div className="h-32 rounded-lg border border-slate-200 bg-white p-2">
-                <div className="text-[8px] font-bold text-slate-700">Fleet status</div>
-                {[['Active', '72%'], ['On trip', '18%'], ['Service', '10%']].map(([label, width], index) => (
-                  <div key={label} className="mt-3"><div className="mb-1 flex justify-between text-[7px] text-slate-500"><span>{label}</span><span>{width}</span></div><div className="h-1.5 rounded bg-slate-100"><div className={`h-full rounded ${index === 0 ? 'w-[72%] bg-emerald-500' : index === 1 ? 'w-[18%] bg-blue-500' : 'w-[10%] bg-amber-500'}`} /></div></div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <Image
+          src="/travora-hero-dashboard.svg"
+          alt="Travora fleet overview dashboard with vehicle status, fleet map and active dispatches"
+          width={1200}
+          height={800}
+          priority
+          unoptimized
+          sizes="(max-width: 768px) 100vw, 55vw"
+          className="h-auto w-full"
+        />
       </div>
     </div>
   );
