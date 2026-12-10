@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import type { Driver, Vehicle, CustomTypeItem } from '@/types/fleet';
-import { Users01 } from '@untitledui/icons';
+import { Users01, Lock01, Eye, EyeOff } from '@untitledui/icons';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -30,6 +30,8 @@ export function EditDriverModal({
   const [name, setName] = useState('');
   const [driverIdNumber, setDriverIdNumber] = useState('');
   const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [licenseNumber, setLicenseNumber] = useState('');
   const [licenseCategory, setLicenseCategory] = useState('Class D (Coach)');
@@ -42,6 +44,8 @@ export function EditDriverModal({
     setName(driver.name || '');
     setDriverIdNumber(driver.driverIdNumber || driver.id);
     setPhone(driver.phone || '');
+    setPassword(driver.password || '');
+    setShowPassword(false);
     setEmail(driver.email || '');
     setLicenseNumber(driver.licenseNumber || '');
     setLicenseCategory(driver.licenseCategory || 'Class D (Coach)');
@@ -72,6 +76,7 @@ export function EditDriverModal({
       initials,
       driverIdNumber: driverIdNumber.trim(),
       phone: phone.trim(),
+      ...(password.trim() ? { password: password.trim() } : {}),
       email: email.trim(),
       licenseNumber: licenseNumber.trim().toUpperCase(),
       licenseCategory,
@@ -106,12 +111,30 @@ export function EditDriverModal({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Input
-            label="Phone Number"
+            label="Phone Number (Login)"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             required
+          />
+          <Input
+            label="Driver Login Password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="Set login password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            iconLeading={<Lock01 className="h-4 w-4" />}
+            iconTrailing={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            }
           />
           <Input
             label="Email Address"

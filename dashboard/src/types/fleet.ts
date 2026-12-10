@@ -77,6 +77,7 @@ export interface Driver {
   avatarBg: string;
   profileImage?: string; // Base64 data URL or image URL
   phone: string;
+  password?: string; // Driver login password (used with phone number)
   email: string;
   licenseNumber: string;
   licenseCategory: string;

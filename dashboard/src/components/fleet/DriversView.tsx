@@ -191,8 +191,11 @@ export function DriversView({
 
                   <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/50">
                     <div>
-                      <span className="text-slate-400">Phone</span>
+                      <span className="text-slate-400">Phone (Login)</span>
                       <div className="font-semibold text-slate-800 dark:text-slate-200">{d.phone}</div>
+                      <div className="mt-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                        {d.password ? 'Login password configured' : 'No login password set'}
+                      </div>
                     </div>
                     <div>
                       <span className="text-slate-400">Assigned Vehicle</span>

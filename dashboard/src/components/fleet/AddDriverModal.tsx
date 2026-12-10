@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import type { Driver, Vehicle, CustomTypeItem, DriverIdDocument } from '@/types/fleet';
-import { UserPlus01, UploadCloud01 } from '@untitledui/icons';
+import { UserPlus01, UploadCloud01, Lock01, Eye, EyeOff } from '@untitledui/icons';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -30,6 +30,8 @@ export function AddDriverModal({
 }: AddDriverModalProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [driverIdNumber, setDriverIdNumber] = useState('DRV-1001');
 
@@ -86,7 +88,7 @@ export function AddDriverModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || !licenseNumber.trim()) return;
+    if (!name.trim() || !phone.trim() || !password.trim() || !licenseNumber.trim()) return;
 
     const parts = name.trim().split(/\s+/);
     const initials = parts.length >= 2 ? `${parts[0][0]}${parts[1][0]}`.toUpperCase() : name.slice(0, 2).toUpperCase();
@@ -96,8 +98,9 @@ export function AddDriverModal({
       name: name.trim(),
       initials,
       avatarBg: '#047857',
-      profileImage: profileImage || undefined,
+      ...(profileImage ? { profileImage } : {}),
       phone: phone.trim(),
+      password: password.trim(),
       email: email.trim() || `${name.trim().toLowerCase().replace(/\s+/g, '.')}@travora.com`,
       licenseNumber: licenseNumber.trim().toUpperCase(),
       licenseCategory,
@@ -111,6 +114,8 @@ export function AddDriverModal({
 
     setName('');
     setPhone('');
+    setPassword('');
+    setShowPassword(false);
     setEmail('');
     setLicenseNumber('');
     setProfileImage('');
@@ -133,8 +138,33 @@ export function AddDriverModal({
           <Input label="Employee / Driver ID" value={driverIdNumber} onChange={(e) => setDriverIdNumber(e.target.value)} />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input label="Phone Number" placeholder="+49 170 5550192" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Input
+            label="Phone Number (Login)"
+            placeholder="+49 170 5550192"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            required
+          />
+          <Input
+            label="Driver Login Password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="Set login password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            iconLeading={<Lock01 className="h-4 w-4" />}
+            iconTrailing={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            }
+            required
+          />
           <Input label="Email Address" type="email" placeholder="driver@travora.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
 

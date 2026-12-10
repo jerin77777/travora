@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
-  getFirestore, 
+  getFirestore,
+  initializeFirestore,
   collection, 
   doc, 
   setDoc, 
@@ -34,8 +35,15 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase client safely
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-export const db: Firestore = getFirestore(app);
+const isNewApp = getApps().length === 0;
+const app = isNewApp ? initializeApp(firebaseConfig) : getApp();
+export const db: Firestore = isNewApp
+  ? initializeFirestore(app, { ignoreUndefinedProperties: true })
+  : getFirestore(app);
+
+function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
+}
 
 // ==============================================================================
 // REALTIME FIRESTORE SUBSCRIPTIONS (SCOPED BY ORGANIZATION)
@@ -316,12 +324,12 @@ export async function deleteVehicleFromFirestore(vehicleId: string) {
 
 export async function addDriverToFirestore(driver: Driver) {
   const docRef = doc(db, 'drivers', driver.id);
-  await setDoc(docRef, driver, { merge: true });
+  await setDoc(docRef, stripUndefined(driver as unknown as Record<string, unknown>), { merge: true });
 }
 
 export async function updateDriverInFirestore(driverId: string, updates: Partial<Driver>) {
   const docRef = doc(db, 'drivers', driverId);
-  await updateDoc(docRef, updates);
+  await updateDoc(docRef, stripUndefined(updates as Record<string, unknown>));
 }
 
 export async function deleteDriverFromFirestore(driverId: string) {

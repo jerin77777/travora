@@ -222,6 +222,15 @@ export function DashboardLogin({
                   <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
                     Need an account? Contact your fleet administrator
                   </p>
+                  <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
+                    Are you a driver?{' '}
+                    <Link
+                      href="/driver-login"
+                      className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                    >
+                      Sign in with phone number
+                    </Link>
+                  </p>
                 </div>
 
                 <div className="text-center text-[11px] text-slate-400">

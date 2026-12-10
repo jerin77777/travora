@@ -406,7 +406,8 @@ export function DashboardClient() {
     try {
       await addDriverToFirestore(newDriver);
       showToast('Driver Onboarded', `${newDriver.name} synced to Firestore`);
-    } catch {
+    } catch (err) {
+      console.error('Failed to sync driver to Firestore:', err);
       showToast('Driver Onboarded', `${newDriver.name} added to agency roster`);
     }
   };

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
@@ -17,7 +17,7 @@ class TravoraDriverApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Travora Driver',
+      title: 'Travora Driver App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -30,19 +30,583 @@ class TravoraDriverApp extends StatelessWidget {
         fontFamily: 'Roboto',
         scaffoldBackgroundColor: const Color(0xFFF8FAFC),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF047857),
-          foregroundColor: Colors.white,
+          backgroundColor: Colors.white,
+          foregroundColor: Color(0xFF0F172A),
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: false,
         ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFFE2E8F0)),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Color(0xFF047857), width: 1.5),
+          ),
+        ),
       ),
-      home: const DriverHomeScreen(),
+      home: const DriverLoginScreen(),
+    );
+  }
+}
+
+class DriverAccount {
+  final String id;
+  final String name;
+  final String initials;
+  final String phone;
+  final String password;
+  final String licenseCategory;
+  final String licenseNumber;
+  final String vehiclePlate;
+  final double rating;
+  final int completedTours;
+
+  const DriverAccount({
+    required this.id,
+    required this.name,
+    required this.initials,
+    required this.phone,
+    required this.password,
+    required this.licenseCategory,
+    required this.licenseNumber,
+    required this.vehiclePlate,
+    required this.rating,
+    required this.completedTours,
+  });
+}
+
+const DriverAccount _defaultDriverAccount = DriverAccount(
+  id: 'drv-1',
+  name: 'Lukas Berger',
+  initials: 'LB',
+  phone: '+49 171 4920192',
+  password: 'travora123',
+  licenseCategory: 'Class D (Passenger Coach) + DE',
+  licenseNumber: 'DE-B981042',
+  vehiclePlate: 'B-MK 4821',
+  rating: 4.96,
+  completedTours: 342,
+);
+
+const List<DriverAccount> _fallbackDrivers = [
+  _defaultDriverAccount,
+  DriverAccount(
+    id: 'drv-2',
+    name: 'Jonas Meijer',
+    initials: 'JM',
+    phone: '+49 172 8839102',
+    password: 'travora123',
+    licenseCategory: 'Class D Commercial',
+    licenseNumber: 'DE-M772911',
+    vehiclePlate: 'M-RT 2094',
+    rating: 4.91,
+    completedTours: 285,
+  ),
+  DriverAccount(
+    id: 'drv-3',
+    name: 'Sofia Nowak',
+    initials: 'SN',
+    phone: '+49 173 1049281',
+    password: 'travora123',
+    licenseCategory: 'Class D1 (Minibus)',
+    licenseNumber: 'DE-K551940',
+    vehiclePlate: 'K-DS 5610',
+    rating: 4.98,
+    completedTours: 198,
+  ),
+];
+
+String _normalizePhone(String phone) {
+  return phone.replaceAll(RegExp(r'[\s\-()]'), '').trim();
+}
+
+class DriverLoginScreen extends StatefulWidget {
+  const DriverLoginScreen({super.key});
+
+  @override
+  State<DriverLoginScreen> createState() => _DriverLoginScreenState();
+}
+
+class _DriverLoginScreenState extends State<DriverLoginScreen> {
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+  bool _keepSignedIn = true;
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  void _addLog(String message) {
+    final ts = DateTime.now().toIso8601String().split('T').last.split('.').first;
+    debugPrint('[DriverAuth] [$ts] $message');
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<List<DriverAccount>> _fetchFirestoreDrivers() async {
+    try {
+      final uri = Uri.parse(
+        'https://firestore.googleapis.com/v1/projects/travora-voyages/databases/(default)/documents/drivers?pageSize=100',
+      );
+      _addLog('GET $uri');
+      final response = await http.get(uri).timeout(const Duration(seconds: 4));
+      _addLog('Firestore HTTP ${response.statusCode}');
+      if (response.statusCode != 200) {
+        _addLog('Firestore error body: ${response.body.substring(0, math.min(200, response.body.length))}');
+        return const [];
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final docs = decoded['documents'] as List<dynamic>? ?? const [];
+      _addLog('Firestore returned ${docs.length} driver document(s)');
+      final result = <DriverAccount>[];
+
+      for (final rawDoc in docs) {
+        final doc = rawDoc as Map<String, dynamic>;
+        final fields = doc['fields'] as Map<String, dynamic>? ?? const {};
+        String readStr(String key, [String fallback = '']) {
+          final v = fields[key] as Map<String, dynamic>?;
+          return (v?['stringValue'] as String?) ?? fallback;
+        }
+
+        double readDouble(String key, double fallback) {
+          final v = fields[key] as Map<String, dynamic>?;
+          if (v == null) return fallback;
+          if (v['doubleValue'] != null) return (v['doubleValue'] as num).toDouble();
+          if (v['integerValue'] != null) return double.tryParse('${v['integerValue']}') ?? fallback;
+          return fallback;
+        }
+
+        int readInt(String key, int fallback) {
+          final v = fields[key] as Map<String, dynamic>?;
+          if (v == null) return fallback;
+          if (v['integerValue'] != null) return int.tryParse('${v['integerValue']}') ?? fallback;
+          return fallback;
+        }
+
+        final phone = readStr('phone');
+        final password = readStr('password');
+        final name = readStr('name', 'Travora Driver');
+        _addLog('Doc "$name": phone="$phone", hasPassword=${password.isNotEmpty}');
+        if (phone.isEmpty || password.isEmpty) continue;
+
+        final parts = name.trim().split(RegExp(r'\s+'));
+        final initials = parts.length >= 2
+            ? '${parts[0][0]}${parts[1][0]}'.toUpperCase()
+            : name.substring(0, math.min(2, name.length)).toUpperCase();
+
+        result.add(
+          DriverAccount(
+            id: (doc['name'] as String? ?? '').split('/').last,
+            name: name,
+            initials: readStr('initials', initials),
+            phone: phone,
+            password: password,
+            licenseCategory: readStr('licenseCategory', 'Commercial Driver'),
+            licenseNumber: readStr('licenseNumber', 'N/A'),
+            vehiclePlate: readStr('assignedVehiclePlate', 'Unassigned'),
+            rating: readDouble('rating', 5.0),
+            completedTours: readInt('completedTours', 0),
+          ),
+        );
+      }
+      return result;
+    } catch (e) {
+      _addLog('Firestore fetch exception: $e');
+      return const [];
+    }
+  }
+
+  Future<void> _handleLogin() async {
+    final normalizedPhone = _normalizePhone(_phoneController.text);
+    final password = _passwordController.text.trim();
+
+    setState(() {
+      _errorMessage = null;
+    });
+
+    if (normalizedPhone.isEmpty || password.isEmpty) {
+      _addLog('Validation failed: empty phone or password');
+      setState(() => _errorMessage = 'Please enter your phone number and password.');
+      return;
+    }
+
+    _addLog('Login attempt for normalizedPhone="$normalizedPhone" (pwdLen=${password.length})');
+
+    setState(() => _isLoading = true);
+
+    final remoteDrivers = await _fetchFirestoreDrivers();
+    final allDrivers = [...remoteDrivers, ..._fallbackDrivers];
+    _addLog('Checking ${remoteDrivers.length} Firestore + ${_fallbackDrivers.length} fallback drivers');
+
+    DriverAccount? matched;
+    bool phoneMatchedButWrongPwd = false;
+    for (final d in allDrivers) {
+      final candidatePhone = _normalizePhone(d.phone);
+      if (candidatePhone == normalizedPhone) {
+        if (d.password == password) {
+          matched = d;
+          _addLog('Matched driver "${d.name}" (${d.id})');
+          break;
+        } else {
+          phoneMatchedButWrongPwd = true;
+          _addLog('Phone matched "${d.name}" (${d.id}) but password mismatch (expectedLen=${d.password.length})');
+        }
+      }
+    }
+
+    if (!mounted) return;
+
+    if (matched == null) {
+      _addLog(phoneMatchedButWrongPwd
+          ? 'Login FAILED: phone matched, password did not match'
+          : 'Login FAILED: no driver found with phone "$normalizedPhone"');
+      setState(() {
+        _isLoading = false;
+        _errorMessage = phoneMatchedButWrongPwd
+            ? 'Incorrect password for this phone number.'
+            : 'No driver account found for "$normalizedPhone".';
+      });
+      return;
+    }
+
+    setState(() => _isLoading = false);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => DriverHomeScreen(driver: matched!)),
+    );
+  }
+
+  Widget _buildLoginFormColumn({required bool showHeroBanner}) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        if (showHeroBanner)
+          SizedBox(
+            height: 180,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset('assets/login-hero.jpg', fit: BoxFit.cover),
+                Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [Color(0xE6020617), Color(0x40020617), Colors.transparent],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  bottom: 18,
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset('assets/logo-icon.png', width: 40, height: 40, fit: BoxFit.cover),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Travora Driver App',
+                              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              'Real-time tours, routes & dispatch sync.',
+                              style: TextStyle(color: Color(0xFFE2E8F0), fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          const SizedBox(height: 24),
+
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 380),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!showHeroBanner) ...[
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.asset('assets/logo-icon.png', width: 52, height: 52, fit: BoxFit.cover),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Travora Driver App',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF047857)),
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                    const Text(
+                      'Welcome back',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.5,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Sign in with your phone number and password to view your tours.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
+                    ),
+                    const SizedBox(height: 28),
+                    const Text(
+                      'Phone number',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(
+                        hintText: '+49 171 4920192',
+                        prefixIcon: Icon(Icons.phone_outlined, size: 19, color: Color(0xFF94A3B8)),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Password',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
+                      onSubmitted: (_) => _handleLogin(),
+                      decoration: InputDecoration(
+                        hintText: 'Enter your password',
+                        prefixIcon: const Icon(Icons.lock_outline, size: 19, color: Color(0xFF94A3B8)),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            size: 19,
+                            color: const Color(0xFF94A3B8),
+                          ),
+                          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        InkWell(
+                          onTap: () => setState(() => _keepSignedIn = !_keepSignedIn),
+                          borderRadius: BorderRadius.circular(6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: Checkbox(
+                                  value: _keepSignedIn,
+                                  activeColor: const Color(0xFF047857),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                                  onChanged: (v) => setState(() => _keepSignedIn = v ?? true),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Text(
+                                'Keep me signed in',
+                                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF334155)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              _errorMessage = 'Please contact your fleet dispatcher to reset your password.';
+                            });
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text(
+                            'Forgot password?',
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF2F2),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFFECACA)),
+                        ),
+                        child: Text(
+                          _errorMessage!,
+                          style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 12.5, fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 22),
+                    ElevatedButton(
+                      onPressed: _isLoading ? null : _handleLogin,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF047857),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Text('Sign In', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Need an account? Contact your fleet administrator',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        const Padding(
+          padding: EdgeInsets.only(bottom: 16),
+          child: Text(
+            '© 2026 Travora Fleet Intelligence',
+            style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 860;
+          if (!isWide) {
+            return SafeArea(child: _buildLoginFormColumn(showHeroBanner: true));
+          }
+          return Row(
+            children: [
+              Expanded(child: _buildLoginFormColumn(showHeroBanner: false)),
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset('assets/login-hero.jpg', fit: BoxFit.cover),
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [Color(0xE6020617), Color(0x40020617), Colors.transparent],
+                        ),
+                      ),
+                    ),
+                    const Positioned(
+                      left: 40,
+                      right: 40,
+                      bottom: 40,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Every vehicle, trip, and cost — one dashboard.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              height: 1.25,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Travora keeps your fleet operations, maintenance, and spend in sync in real time.',
+                            style: TextStyle(color: Color(0xE6E2E8F0), fontSize: 14, height: 1.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
 class DriverHomeScreen extends StatefulWidget {
-  const DriverHomeScreen({super.key});
+  final DriverAccount driver;
+
+  const DriverHomeScreen({super.key, this.driver = _defaultDriverAccount});
 
   @override
   State<DriverHomeScreen> createState() => _DriverHomeScreenState();
@@ -50,19 +614,8 @@ class DriverHomeScreen extends StatefulWidget {
 
 class _DriverHomeScreenState extends State<DriverHomeScreen> {
   int _currentIndex = 0;
-  bool _isOnDuty = true;
   int _odometer = 184320;
   String _tourStatus = 'Assigned'; // Assigned -> Navigating -> Boarded -> Completed
-
-  // Inspection Checklist
-  final Map<String, bool> _inspectionItems = {
-    'Tire Pressure & Tread Condition': true,
-    'Fuel Tank (> 50% capacity)': true,
-    'Brake Response & Fluid Level': true,
-    'Passenger Air Conditioning / HVAC': true,
-    'First Aid Kit & Fire Extinguisher': true,
-    'Tourist Cabin Cleanliness & Audio Mic': true,
-  };
 
   // Fuel & Expense items
   final List<Map<String, dynamic>> _fuelLogs = [
@@ -182,8 +735,8 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
 
     final payload = jsonEncode({
       'tripId': 'tour-101',
-      'vehiclePlate': 'B-MK 4821',
-      'driverName': 'Lukas Berger',
+      'vehiclePlate': widget.driver.vehiclePlate,
+      'driverName': widget.driver.name,
       'latitude': lat,
       'longitude': lng,
       'speed': speed.round(),
@@ -215,25 +768,6 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
     }
   }
 
-  // FCM Cloud Messaging API (V1) Trip Notifications
-  final List<Map<String, dynamic>> _fcmNotifications = [
-    {
-      'id': 'fcm-trv-8921',
-      'title': '🚍 New Trip Assigned: TRV-8921',
-      'body': 'Bavarian Castles & Neuschwanstein Day Tour\nPickup: Munich Central Station (Hbf) • 07:30 AM',
-      'tripCode': 'TRV-8921',
-      'tourTitle': 'Bavarian Castles & Neuschwanstein Day Tour',
-      'pickup': 'Munich Central Station (Hbf)',
-      'dropoff': 'Hohenschwangau Castle Gate',
-      'time': '07:30 AM - 06:00 PM',
-      'vehicle': 'B-MK 4821',
-      'pax': 16,
-      'isRead': false,
-      'receivedAt': 'Just now',
-      'fcmV1Api': 'projects/travora-voyages/messages:send'
-    }
-  ];
-
   void _showNotification(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -245,321 +779,87 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
     );
   }
 
-  void _showFCMTripDialog(Map<String, dynamic> notif) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.notifications_active, color: Color(0xFF047857), size: 24),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('FCM API (V1) Dispatch', style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold)),
-                  Text(notif['tripCode'] ?? 'New Trip', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                ],
-              ),
-            ),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.cloud_done, color: Color(0xFF047857), size: 16),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Firebase Cloud Messaging V1 High-Priority',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      notif['tourTitle'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  const Icon(Icons.directions_bus, size: 16, color: Color(0xFF047857)),
-                  const SizedBox(width: 8),
-                  Text('Vehicle: ${notif['vehicle']} • ${notif['pax']} Passengers', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(Icons.access_time, size: 16, color: Colors.grey),
-                  const SizedBox(width: 8),
-                  Text('Schedule: ${notif['time']}', style: const TextStyle(fontSize: 12)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(Icons.place, size: 16, color: Colors.red),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text('Pickup: ${notif['pickup']}', style: const TextStyle(fontSize: 12)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              setState(() => notif['isRead'] = true);
-            },
-            child: const Text('Dismiss', style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(ctx);
-              setState(() {
-                notif['isRead'] = true;
-                _currentIndex = 1; // Switch to OpenStreetMap Tab
-              });
-              _showNotification('Opening route on OpenStreetMap');
-            },
-            icon: const Icon(Icons.map, size: 18),
-            label: const Text('Accept & Open OSM Map'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF047857),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showNotificationsSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Row(
-                  children: [
-                    Icon(Icons.cloud_queue, color: Color(0xFF047857)),
-                    SizedBox(width: 8),
-                    Text(
-                      'FCM V1 Dispatches',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                TextButton(
-                  onPressed: () {
-                    // Simulate receiving another FCM V1 dispatch
-                    final newNotif = {
-                      'id': 'fcm-${DateTime.now().millisecondsSinceEpoch}',
-                      'title': '🚍 New Trip Assigned: TRV-8930',
-                      'body': 'Lake Tegernsee Panoramic Mountain Tour\nPickup: Munich Karlsplatz • 09:00 AM',
-                      'tripCode': 'TRV-8930',
-                      'tourTitle': 'Lake Tegernsee Panoramic Mountain Tour',
-                      'pickup': 'Munich Karlsplatz',
-                      'dropoff': 'Tegernsee Lakeside Resort',
-                      'time': '09:00 AM - 05:00 PM',
-                      'vehicle': 'B-MK 4821',
-                      'pax': 14,
-                      'isRead': false,
-                      'receivedAt': 'Just now',
-                      'fcmV1Api': 'projects/travora-voyages/messages:send'
-                    };
-                    setState(() => _fcmNotifications.insert(0, newNotif));
-                    Navigator.pop(ctx);
-                    _showFCMTripDialog(newNotif);
-                  },
-                  child: const Text('+ Test Incoming FCM'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (_fcmNotifications.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('No active FCM trip notifications')),
-              )
-            else
-              ..._fcmNotifications.map((n) => Card(
-                elevation: 0,
-                color: const Color(0xFFF8FAFC),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: Colors.grey.shade200),
-                ),
-                child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFD1FAE5),
-                    child: Icon(Icons.directions_bus, color: Color(0xFF047857), size: 20),
-                  ),
-                  title: Text(n['title'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                  subtitle: Text('${n['pickup']} • ${n['receivedAt']}', style: const TextStyle(fontSize: 11)),
-                  trailing: const Icon(Icons.chevron_right, size: 18),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showFCMTripDialog(n);
-                  },
-                ),
-              )),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final unreadCount = _fcmNotifications.where((n) => n['isRead'] == false).length;
-
     return Scaffold(
       appBar: AppBar(
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+        ),
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(50),
-                borderRadius: BorderRadius.circular(8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/logo-icon.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
               ),
-              child: const Icon(Icons.directions_bus, size: 20, color: Colors.white),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Travora Driver',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  'Travora Driver App',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0F172A),
+                  ),
                 ),
                 Text(
-                  'Mercedes Sprinter • B-MK 4821',
-                  style: TextStyle(fontSize: 11, color: Colors.white.withAlpha(210)),
+                  '${widget.driver.name} • ${widget.driver.vehiclePlate}',
+                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
                 ),
               ],
             ),
           ],
         ),
-        actions: [
-          // FCM V1 Trip Notifications Bell
-          IconButton(
-            icon: Badge(
-              isLabelVisible: unreadCount > 0,
-              label: Text('$unreadCount'),
-              backgroundColor: Colors.redAccent,
-              child: const Icon(Icons.notifications_outlined, color: Colors.white),
-            ),
-            tooltip: 'FCM (V1) Trip Notifications',
-            onPressed: _showNotificationsSheet,
-          ),
-          // On Duty Toggle
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ChoiceChip(
-              label: Text(
-                _isOnDuty ? 'ON DUTY' : 'OFF DUTY',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: _isOnDuty ? Colors.white : Colors.grey.shade400,
-                ),
-              ),
-              selected: _isOnDuty,
-              selectedColor: const Color(0xFF10B981),
-              backgroundColor: Colors.white.withAlpha(40),
-              showCheckmark: false,
-              side: BorderSide.none,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              onSelected: (val) {
-                setState(() => _isOnDuty = val);
-                _showNotification(_isOnDuty ? 'You are now ON DUTY' : 'You are now OFF DUTY');
-              },
-            ),
-          ),
-        ],
       ),
       body: IndexedStack(
         index: _currentIndex,
         children: [
           _buildTripsTab(),
           _buildOpenStreetMapTab(),
-          _buildInspectionTab(),
           _buildFuelExpensesTab(),
           _buildProfileTab(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
-        indicatorColor: const Color(0xFFD1FAE5),
-        backgroundColor: Colors.white,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.route_outlined),
-            selectedIcon: Icon(Icons.route, color: Color(0xFF047857)),
-            label: 'Tours',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map, color: Color(0xFF047857)),
-            label: 'OSM Map',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.checklist_outlined),
-            selectedIcon: Icon(Icons.checklist, color: Color(0xFF047857)),
-            label: 'Checklist',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.local_gas_station_outlined),
-            selectedIcon: Icon(Icons.local_gas_station, color: Color(0xFF047857)),
-            label: 'Expenses',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: Color(0xFF047857)),
-            label: 'Profile',
-          ),
-        ],
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
+          indicatorColor: const Color(0xFFECFDF5),
+          backgroundColor: Colors.white,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.route_outlined, color: Color(0xFF64748B)),
+              selectedIcon: Icon(Icons.route, color: Color(0xFF047857)),
+              label: 'Tours',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.map_outlined, color: Color(0xFF64748B)),
+              selectedIcon: Icon(Icons.map, color: Color(0xFF047857)),
+              label: 'OSM Map',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.local_gas_station_outlined, color: Color(0xFF64748B)),
+              selectedIcon: Icon(Icons.local_gas_station, color: Color(0xFF047857)),
+              label: 'Expenses',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline, color: Color(0xFF64748B)),
+              selectedIcon: Icon(Icons.person, color: Color(0xFF047857)),
+              label: 'Profile',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1179,89 +1479,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
     );
   }
 
-  // 2. Pre-Trip Inspection Checklist Tab
-  Widget _buildInspectionTab() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFECFDF5),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFA7F3D0)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.verified_user, color: Color(0xFF047857), size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Daily Safety Verification',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF047857), fontSize: 14),
-                    ),
-                    Text(
-                      'Complete all 6 inspection checks before carrying passengers.',
-                      style: TextStyle(color: Colors.green.shade900, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        ..._inspectionItems.entries.map((entry) {
-          return Card(
-            elevation: 0,
-            color: Colors.white,
-            margin: const EdgeInsets.only(bottom: 10),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: entry.value ? const Color(0xFFA7F3D0) : Colors.red.shade200),
-            ),
-            child: CheckboxListTile(
-              title: Text(
-                entry.key,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: entry.value ? Colors.black87 : Colors.red.shade800,
-                ),
-              ),
-              value: entry.value,
-              activeColor: const Color(0xFF047857),
-              onChanged: (bool? val) {
-                setState(() => _inspectionItems[entry.key] = val ?? false);
-                _showNotification('${entry.key}: ${val == true ? "PASSED" : "FLAGGED DEFECT"}');
-              },
-            ),
-          );
-        }),
-
-        const SizedBox(height: 16),
-        ElevatedButton.icon(
-          onPressed: () {
-            _showNotification('✓ Vehicle Inspection Report transmitted to Travora Dispatch Desk');
-          },
-          icon: const Icon(Icons.send),
-          label: const Text('Submit Inspection to Dispatch'),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF047857),
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(46),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 3. Fuel & Expenses Tab
+  // 2. Fuel & Expenses Tab
   Widget _buildFuelExpensesTab() {
     final litresController = TextEditingController(text: '70');
     final amountController = TextEditingController(text: '120.00');
@@ -1399,24 +1617,24 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
               children: [
                 Row(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: 30,
-                      backgroundColor: Color(0xFFD1FAE5),
-                      child: Text('LB', style: TextStyle(color: Color(0xFF047857), fontWeight: FontWeight.bold, fontSize: 20)),
+                      backgroundColor: const Color(0xFFD1FAE5),
+                      child: Text(widget.driver.initials, style: const TextStyle(color: Color(0xFF047857), fontWeight: FontWeight.bold, fontSize: 20)),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Lukas Berger', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+                          Text(widget.driver.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
                           const Text('Master Coach & VIP Chauffeur', style: TextStyle(fontSize: 12, color: Colors.grey)),
                           const SizedBox(height: 4),
                           Row(
-                            children: const [
-                              Icon(Icons.star, color: Colors.amber, size: 16),
-                              SizedBox(width: 4),
-                              Text('4.96 Rating (342 Tours)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            children: [
+                              const Icon(Icons.star, color: Colors.amber, size: 16),
+                              const SizedBox(width: 4),
+                              Text('${widget.driver.rating.toStringAsFixed(2)} Rating (${widget.driver.completedTours} Tours)', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                             ],
                           ),
                         ],
@@ -1425,9 +1643,10 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
                   ],
                 ),
                 const Divider(height: 24),
-                _buildProfileRow('License Category', 'Class D (Coach) + DE'),
-                _buildProfileRow('License Number', 'DE-B981042 (Valid 2029)'),
-                _buildProfileRow('Agency Dispatch Phone', '+49 89 2010 400'),
+                _buildProfileRow('Phone (Login)', widget.driver.phone),
+                _buildProfileRow('License Category', widget.driver.licenseCategory),
+                _buildProfileRow('License Number', widget.driver.licenseNumber),
+                _buildProfileRow('Assigned Vehicle', widget.driver.vehiclePlate),
                 _buildProfileRow('Assigned Depot', 'Munich Central Station Hub'),
               ],
             ),
@@ -1464,6 +1683,25 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
             foregroundColor: const Color(0xFF047857),
             minimumSize: const Size.fromHeight(46),
             side: const BorderSide(color: Color(0xFF047857)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Sign Out Button
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => const DriverLoginScreen()),
+            );
+          },
+          icon: const Icon(Icons.logout, color: Colors.red),
+          label: const Text('Sign Out'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.red.shade700,
+            minimumSize: const Size.fromHeight(46),
+            side: BorderSide(color: Colors.red.shade300),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
