@@ -40,7 +40,11 @@ export const metadata: Metadata = {
     images: ['/login-hero.jpg'],
   },
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/logo-icon.png', type: 'image/png', sizes: '560x560' },
+    ],
+    apple: '/logo-icon.png',
   },
 };
 
