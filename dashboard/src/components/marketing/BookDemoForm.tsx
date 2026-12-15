@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 export function BookDemoForm() {
@@ -83,7 +84,7 @@ export function BookDemoForm() {
           autoComplete="tel"
           maxLength={30}
           className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-          placeholder="+1 555 0100"
+          placeholder="+91 98XXX XXXXX"
         />
       </div>
 
@@ -108,7 +109,13 @@ export function BookDemoForm() {
           {message.text}
         </p>
       )}
-      <p className="text-xs leading-5 text-slate-500">We’ll use these details only to follow up about your Travora demo request.</p>
+      <p className="text-xs leading-5 text-slate-500">
+        We’ll use these details only to follow up about your Travora demo request. See our{' '}
+        <Link href="/privacy" className="font-semibold text-emerald-700 underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }

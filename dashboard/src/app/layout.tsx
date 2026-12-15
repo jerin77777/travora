@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    locale: 'en_US',
+    locale: 'en_IN',
     url: '/',
     siteName: 'Travora',
     title: 'Travora — Fleet Operations Management Software',

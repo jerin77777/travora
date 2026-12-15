@@ -1,10 +1,17 @@
 import type { MetadataRoute } from 'next';
+import { cacheLife } from 'next/cache';
+import { PUBLIC_SEO_ROUTES, SITE_URL } from '@/lib/seo/routes';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: 'https://travora.anythingventures.in/', lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
-    { url: 'https://travora.anythingventures.in/fleet-management-software', lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 },
-    { url: 'https://travora.anythingventures.in/docs', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: 'https://travora.anythingventures.in/book-demo', lastModified: new Date(), changeFrequency: 'yearly', priority: 0.6 },
-  ];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  'use cache';
+  cacheLife('max');
+
+  const lastModified = new Date('2026-12-15T00:00:00.000Z');
+
+  return PUBLIC_SEO_ROUTES.map((entry) => ({
+    url: `${SITE_URL}${entry.path}`,
+    lastModified,
+    changeFrequency: entry.changeFrequency,
+    priority: entry.priority,
+  }));
 }
