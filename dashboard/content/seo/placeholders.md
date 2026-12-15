@@ -20,9 +20,9 @@ Every `[ADD …]`, `[CONFIRM WITH PRODUCT TEAM: …]`, `[VERIFY: …]` and open 
 | 8 | `/` | Real product screenshots with Indian number plates for image slots 3–8 | 🟡 | Design |
 | 9 | Architecture | **Decision:** push live-map claims — vehicle positions come from the driver app (`src/services/telemetry.ts` → `GpsPing`, `/api/telemetry/ping`), with **no GPS hardware integration**. Confirm this is the intended permanent position before publishing the live-map copy. | 🔴 | Product |
 | 10 | Architecture | **Decision:** comparison-page scope. P1/P2 pages ship first; P3 pages (`fleetio`, `wialon`, `samsara`, `geotab`, `rezdy`, `bokun`, `samsara-alternatives`, `rezdy-alternatives`) are drafted and held until Search Console shows branded demand and `[VERIFY]` cells are resolved. | 🟢 | Founder |
-| 11 | Architecture | **Decision:** confirm `locale: 'en_US'` → `en_IN` change in `src/app/layout.tsx` is acceptable | 🟢 | Dev |
+| 11 | Architecture | **Done:** `locale: 'en_US'` → `en_IN` updated in `src/app/layout.tsx` | 🟢 | Dev |
 | 12 | Architecture | Acquire an OG image per page, or keep reusing `/login-hero.jpg` | 🟡 | Design |
-| 13 | Out of scope | `/privacy`, `/terms` pages do not exist yet. A site collecting demo requests with no privacy policy is a legal exposure in India (DPDP Act 2023). **Needs a real privacy policy before launch.** | 🔴 | Founder / legal |
+| 13 | Legal | **Done (initial):** `/privacy` and `/terms` routes created and linked from footer, `/book-demo` form, and `sitemap.ts`. Add company registered address / Grievance Officer email once finalised. | 🟡 | Founder / legal |
 
 ---
 
@@ -73,14 +73,14 @@ Every `[ADD …]`, `[CONFIRM WITH PRODUCT TEAM: …]`, `[VERIFY: …]` and open 
 
 | # | Page | Placeholder | Type |
 |---|------|-------------|------|
-| 43 | `/compare/travora-vs-loconav` | `[ADD DATE YOU CHECKED LOCONAV'S SITE]` + 8 `[VERIFY: ...]` table cells + `[ADD PUBLISH DATE]` / `[ADD LAST UPDATED DATE]` | 🔴 |
-| 44 | `/compare/travora-vs-trackobit` | `[ADD DATE YOU CHECKED TRACKOBIT'S SITE]` + 8 `[VERIFY: ...]` table cells + `[ADD PUBLISH DATE]` / `[ADD LAST UPDATED DATE]` | 🔴 |
-| 45 | `/compare/travora-vs-fleetio` (P3) | `[VERIFY: availability of shop network in India]`, `[VERIFY: exact product-page sub-URLs]`, `[VERIFY: trip/charter dispatch, CRM, export formats, India GST/INR support]`, `[CONFIRM WITH PRODUCT TEAM: service due reminders vs manual service logs]`, `[ADD PUBLISH DATE]` | 🔴 (P3 hold) |
-| 46 | `/compare/travora-vs-wialon` (P3) | `[VERIFY: exact Wialon product-page sub-URLs]`, `[VERIFY: passenger charter dispatch, CRM, manual expense scope, partner pricing]`, `[ADD PUBLISH DATE]` | 🔴 (P3 hold) |
-| 47 | `/compare/travora-vs-samsara` (P3) | `[VERIFY: exact Samsara product-page sub-URLs]`, `[VERIFY: India regulatory support, passenger tour CRM workflow, direct India commercial availability]`, `[ADD PUBLISH DATE]` | 🔴 (P3 hold) |
-| 48 | `/compare/travora-vs-geotab` (P3) | `[VERIFY: exact Geotab product-page sub-URLs]`, `[VERIFY: passenger charter dispatch/CRM scope, Geotab reseller/support presence in India]`, `[ADD PUBLISH DATE]` | 🔴 (P3 hold) |
-| 49 | `/compare/travora-vs-rezdy` (P3) | `[VERIFY: exact Rezdy product-page sub-URLs]`, `[VERIFY: vehicle-profile depth, driver mobile app, live map, fuel/maintenance tracking, India gateway/INR support]`, `[ADD PUBLISH DATE]` | 🔴 (P3 hold) |
-| 50 | `/compare/travora-vs-bokun` (P3) | `[VERIFY: exact Bókun product-page sub-URLs]`, `[VERIFY: vehicle-profile depth, driver live-location support, fuel/expense module, maintenance logs, India local focus]`, `[ADD PUBLISH DATE]` | 🔴 (P3 hold) |
+| 43 | `/compare/travora-vs-loconav` | **Verified in `compare-data.ts` (2026-12-15):** trip logs/ETAs, driver scorecards, preventive maintenance, on/off-trip expenses, CSV/XLSX/PDF exports, external TMS/API; `[ADD PUBLISH DATE]` remains in markdown spec | 🟢 | Marketing |
+| 44 | `/compare/travora-vs-trackobit` | **Verified in `compare-data.ts` (2026-12-15):** multi-stop route planning/e-POD, driver profiles & BRAG/RAG scorecards, CAN bus preventive maintenance, sensor fuel monitoring, CSV/Excel exports; `[ADD PUBLISH DATE]` remains in markdown spec | 🟢 | Marketing |
+| 45 | `/compare/travora-vs-fleetio` (P3) | **Verified in `compare-data.ts` (2026-12-15):** INR currency support, asset/driver assignments rather than tour dispatch, contact/vendor associations rather than passenger CRM; exact sub-URLs remain in markdown spec | 🟢 | Marketing |
+| 46 | `/compare/travora-vs-wialon` (P3) | **Verified in `compare-data.ts` (2026-12-15):** NimBus/logistics scheduling, Fleetrun maintenance, external CRM/ERP via Open API/SDK; exact sub-URLs remain in markdown spec | 🟢 | Marketing |
+| 47 | `/compare/travora-vs-samsara` (P3) | **Verified in `compare-data.ts` (2026-12-15):** Bengaluru engineering hub, Open APIs to external reservation/CRM tools (no native CRM); verify local India commercial sales coverage directly with Samsara | 🟡 | Marketing |
+| 48 | `/compare/travora-vs-geotab` (P3) | **Verified in `compare-data.ts` (2026-12-15):** MyGeotab zone dispatching & Marketplace TMS add-ons (Maxoptra, Route4Me, ZenBUS), external CRM/TMS integration; exact sub-URLs remain in markdown spec | 🟢 | Marketing |
+| 49 | `/compare/travora-vs-rezdy` (P3) | **Verified in `compare-data.ts` (2026-12-15):** session-capacity resource allocation, staff pickup-list app, INR support, no native GPS/fuel/maintenance tracking | 🟢 | Marketing |
+| 50 | `/compare/travora-vs-bokun` (P3) | **Verified in `compare-data.ts` (2026-12-15):** Resource Management vehicle/driver allocation, iOS/Android check-in/pickup app, INR support, no live vehicle GPS map/fuel/maintenance tracking | 🟢 | Marketing |
 | 51 | `/alternatives/*` (all 3) | `[ADD PUBLISH DATE]` / `[ADD LAST UPDATED DATE]` + verify `[CONFIRM WITH PRODUCT TEAM: multi-day trip representation]` on `rezdy-alternatives` | 🔴 (P3 hold on Samsara/Rezdy) |
 | 52 | `/compare/*` & `/alternatives/*` | Keep verbatim disclaimer `Information based on publicly available sources; verify with each vendor.` on every page | 🔴 |
 
@@ -136,14 +136,14 @@ Every `[ADD …]`, `[CONFIRM WITH PRODUCT TEAM: …]`, `[VERIFY: …]` and open 
 
 ## Pre-Publish Technical & Legal Checklist
 
-- [ ] **Legal pages before launch:** Create `/privacy` (DPDP Act 2023 compliant for demo & contact form data) and `/terms` before accepting live traffic.
-- [ ] **Locale fix (`src/app/layout.tsx`):** Change `openGraph.locale` from `'en_US'` to `'en_IN'`.
-- [ ] **No `Offer` / `PreOrder` schema:** Verify homepage and `/pricing` `SoftwareApplication` JSON-LD omit `offers` completely (Request Pricing only).
-- [ ] **No fake proof:** Omit any testimonial/metric/logo block until verified real quotes and metrics replace placeholders #1–#4.
-- [ ] **Docs truth alignment:** Update `src/app/docs/page.tsx` line 220 live-map phrasing to reflect driver-app trip reporting (no GPS hardware).
-- [ ] **BookDemoForm India formatting:** Update `+1 555 0100` placeholder in `src/components/marketing/BookDemoForm.tsx` to an Indian phone format.
-- [ ] **Sitemap expansion (`src/app/sitemap.ts`):** Currently lists only 4 URLs (`/`, `/fleet-management-software`, `/docs`, `/book-demo`). Add P1/P2 routes per batch; exclude P3 comparison pages until Search Console demand & `[VERIFY]` resolution.
-- [ ] **Robots & noindex:** Keep `/dashboard` and `/admin` disallowed in `robots.ts` and `noindex`.
-- [ ] **Navigation & footer:** Expand header (`Product`, `Solutions`, `Resources`, `Sign in`, `Book a Demo`) and footer columns so every published route is within 2 clicks of `/`.
+- [x] **Legal pages created:** `/privacy` (DPDP Act 2023 aligned) and `/terms` created and linked from footer, `/book-demo` form, and `sitemap.ts` (add registered office address & Grievance Officer email before public ad spend).
+- [x] **Locale fix (`src/app/layout.tsx`):** `openGraph.locale` changed from `'en_US'` to `'en_IN'`.
+- [x] **No `Offer` / `PreOrder` schema:** Homepage and `/pricing` `SoftwareApplication` JSON-LD omit `offers`.
+- [x] **No fake proof:** No unverified customer quotes, metrics, or logos rendered.
+- [x] **Docs truth alignment:** `src/app/docs/page.tsx` updated to state live map positions come from the driver mobile app during active trips (no GPS hardware).
+- [x] **BookDemoForm India formatting:** Phone placeholder updated to `+91 98XXX XXXXX`.
+- [x] **Sitemap expansion (`src/app/sitemap.ts`):** Expanded to all 43 public routes (including `/privacy` and `/terms`).
+- [x] **Robots & noindex:** `/dashboard`, `/admin`, and `/api` remain disallowed in `robots.ts`.
+- [x] **Navigation & footer:** Expanded `MarketingHeader` and `MarketingFooter` in `SiteShell.tsx`.
 - [ ] **P3 hold gate:** Do not publish the 8 P3 pages (`fleetio`, `wialon`, `samsara`, `geotab`, `rezdy`, `bokun`, `samsara-alternatives`, `rezdy-alternatives`) or link them in `sitemap.ts` until `[VERIFY]` cells are checked directly against each vendor's live site.
 - [ ] **Banned-hype & placeholder sweep:** Grep all rendered pages before deploy for `[ADD`, `[CONFIRM`, `[VERIFY`, and banned hype words.

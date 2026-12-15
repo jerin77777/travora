@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { MarketingFooter, MarketingHeader } from '@/components/marketing/SiteShell';
 
 export const metadata: Metadata = {
   title: 'Fleet Operations Management for Tour and Charter Companies',
@@ -40,54 +41,22 @@ function DashboardPreview() {
   );
 }
 
-function Header() {
-  return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between px-5">
-        <Link href="/" aria-label="Travora home"><img src="/logo.png" alt="Travora" className="h-9 object-contain" /></Link>
-        <nav className="hidden items-center gap-7 text-sm font-semibold text-slate-600 md:flex" aria-label="Main navigation">
-          <Link href="/#features" className="hover:text-emerald-700">Features</Link>
-          <Link href="/#industries" className="hover:text-emerald-700">Industries</Link>
-          <Link href="/docs" className="hover:text-emerald-700">Documentation</Link>
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link href="/dashboard" className="hidden px-3 py-2 text-sm font-semibold text-slate-700 sm:block">Sign in</Link>
-          <a href={demoUrl} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800">Book a Demo</a>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
-      <div className="mx-auto grid max-w-[1180px] gap-10 px-5 py-14 md:grid-cols-[1.5fr_1fr_1fr]">
-        <div><img src="/logo-white.png" alt="Travora" className="h-9" /><p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">Fleet operations management software for tour operators, charter businesses and chauffeur services.</p></div>
-        <div><div className="text-sm font-bold text-white">Product</div><div className="mt-4 flex flex-col gap-3 text-sm"><Link href="/fleet-management-software">Fleet Management Software</Link><Link href="/#features">Features</Link><Link href="/dashboard">Sign in</Link></div></div>
-        <div><div className="text-sm font-bold text-white">Learn</div><div className="mt-4 flex flex-col gap-3 text-sm"><Link href="/docs">Platform documentation</Link><Link href="/#industries">Industry solutions</Link><a href={demoUrl}>Contact Anything Ventures</a></div></div>
-      </div>
-      <div className="border-t border-slate-800"><div className="mx-auto max-w-[1180px] px-5 py-5 text-xs text-slate-500">© 2026 Travora. Developed by Anything Ventures.</div></div>
-    </footer>
-  );
-}
-
 export default function HomePage() {
   const features = [
-    ['Fleet overview and live map', 'See vehicle locations and operational status together so dispatch teams can respond with clearer context.', 'Organization fleet visibility', 'Map, status and assignments'],
-    ['Vehicle management', 'Keep registration profiles, capacity, availability and vehicle status in an organized fleet register.', 'Manage vehicles consistently', 'Profiles, capacity and status'],
-    ['Driver and chauffeur management', 'Maintain driver information and assignment records without relying on separate spreadsheets.', 'Organize people and assignments', 'Profiles and availability'],
-    ['Driver mobile app', 'Give drivers a companion mobile experience connected to their trip information.', 'Keep drivers informed', 'Mobile trip experience'],
-    ['Trip scheduling and dispatch', 'Organize trip details, customer requirements and vehicle and chauffeur assignments.', 'Coordinate daily operations', 'Trips and assignments'],
-    ['Customer management', 'Keep customer profiles and booking history with the trips they relate to.', 'Improve customer follow-up', 'Profiles and booking history'],
-    ['Fuel and running costs', 'Record fuel and operating expenses for more consistent fleet cost visibility.', 'Understand fleet expenditure', 'Fuel and cost records'],
-    ['Maintenance records', 'Track maintenance events and upcoming service needs for the vehicles in your fleet.', 'Plan vehicle care', 'Service history and records'],
-    ['Operational reporting', 'Review fleet activity and export CSV reports for administration and audit processes.', 'Turn records into insight', 'CSV and master reports'],
-  ];
+    ['Fleet overview and live map', 'See vehicle locations reported by the driver app during trips alongside operational status.', 'Organization fleet visibility', 'Map, status and assignments', '/features/fleet-overview-live-map'],
+    ['Vehicle management', 'Keep registration profiles, capacity, availability and vehicle status in an organized fleet register.', 'Manage vehicles consistently', 'Profiles, capacity and status', '/features/vehicle-management'],
+    ['Driver and chauffeur management', 'Maintain driver information and assignment records without relying on separate spreadsheets.', 'Organize people and assignments', 'Profiles and availability', '/features/driver-management'],
+    ['Driver mobile app', 'Give drivers a companion mobile experience connected to their trip information.', 'Keep drivers informed', 'Mobile trip experience', '/features/driver-mobile-app'],
+    ['Trip scheduling and dispatch', 'Organize trip details, customer requirements and vehicle and chauffeur assignments.', 'Coordinate daily operations', 'Trips and assignments', '/features/trip-scheduling-dispatch'],
+    ['Customer management', 'Keep customer profiles and booking history with the trips they relate to.', 'Improve customer follow-up', 'Profiles and booking history', '/features/customer-management'],
+    ['Fuel and running costs', 'Record fuel and operating expenses for more consistent fleet cost visibility.', 'Understand fleet expenditure', 'Fuel and cost records', '/features/fuel-running-costs'],
+    ['Maintenance records', 'Track maintenance events and service history for the vehicles in your fleet.', 'Plan vehicle care', 'Service history and records', '/features/maintenance-tracking'],
+    ['Operational reporting', 'Review fleet activity and export CSV reports for administration and audit processes.', 'Turn records into insight', 'CSV and master reports', '/features/reports-csv-exports'],
+  ] as const;
 
   return (
     <>
-      <Header />
+      <MarketingHeader />
       <main>
         <section className="relative overflow-hidden border-b border-slate-200 bg-[linear-gradient(180deg,#f8fafc_0%,#ffffff_100%)]">
           <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 py-16 md:grid-cols-[1fr_1.08fr] md:py-24">
@@ -97,9 +66,18 @@ export default function HomePage() {
               <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">Travora brings vehicles, drivers, trips, customers, costs and maintenance records into one operational workspace.</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href={demoUrl} className="rounded-lg bg-emerald-700 px-6 py-3.5 text-center text-sm font-bold text-white shadow-[0_10px_30px_rgba(4,120,87,.18)] hover:bg-emerald-800">Book a Demo</a>
-                <Link href="#features" className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-center text-sm font-bold text-slate-800 hover:border-slate-400">Explore Features</Link>
+                <Link href="/features" className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-center text-sm font-bold text-slate-800 hover:border-slate-400">Explore Features</Link>
               </div>
-              <p className="mt-5 text-xs font-medium text-slate-500">For tour operators, charter coaches, chauffeur services and corporate transport providers.</p>
+              <p className="mt-5 text-xs font-medium text-slate-500">
+                For tour operators, charter coaches, chauffeur services and corporate transport providers.{' '}
+                <Link href="/compare/travora-vs-spreadsheets" className="font-semibold text-emerald-700 underline">
+                  Compare Travora with spreadsheets
+                </Link>
+                {' · '}
+                <Link href="/pricing" className="font-semibold text-emerald-700 underline">
+                  Request Pricing
+                </Link>
+              </p>
             </div>
             <DashboardPreview />
           </div>
@@ -134,12 +112,12 @@ export default function HomePage() {
         <section id="features" className="mx-auto max-w-[1180px] px-5 py-20">
           <div className="max-w-2xl"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Product capabilities</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">Operational tools built around the fleet lifecycle.</h2></div>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {features.map(([title, description, benefit, detail]) => (
-              <article key={title} className="group rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-[0_16px_50px_rgba(15,23,42,.08)]">
+            {features.map(([title, description, benefit, detail, href]) => (
+              <Link key={title} href={href} className="group block rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:border-emerald-300 hover:shadow-[0_16px_50px_rgba(15,23,42,.08)]">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><span className="h-4 w-4 rounded border-2 border-current" /></div>
-                <h3 className="mt-5 text-lg font-bold text-slate-950">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+                <h3 className="mt-5 text-lg font-bold text-slate-950 group-hover:text-emerald-700">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
                 <div className="mt-5 border-t border-slate-100 pt-4"><div className="text-xs font-bold uppercase tracking-wide text-emerald-700">{benefit}</div><div className="mt-1 text-xs text-slate-500">{detail}</div></div>
-              </article>
+              </Link>
             ))}
           </div>
         </section>
@@ -147,12 +125,12 @@ export default function HomePage() {
         <section id="industries" className="border-y border-slate-200 bg-slate-50 py-20">
           <div className="mx-auto max-w-[1180px] px-5">
             <div className="text-center"><p className="text-sm font-bold uppercase tracking-[.14em] text-emerald-700">Industry solutions</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Designed around passenger transport operations.</h2></div>
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{[
-              ['Tour operators', 'Coordinate vehicles and chauffeurs across itineraries and customer groups.'],
-              ['Charter bus companies', 'Maintain coach records and organize vehicle assignments for charter work.'],
-              ['Chauffeur services', 'Manage private transport vehicles, drivers and scheduled trips.'],
-              ['Corporate transport', 'Support organization-level transport operations and administrative reporting.'],
-            ].map(([title, text]) => (<article key={title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200"><h3 className="font-bold text-slate-950">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{text}</p></article>))}</div>
+            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">{([
+              ['Tour operators', 'Coordinate vehicles and chauffeurs across itineraries and customer groups.', '/solutions/tour-operators'],
+              ['Charter bus companies', 'Maintain coach records and organize vehicle assignments for charter work.', '/solutions/charter-bus-companies'],
+              ['Chauffeur services', 'Manage private transport vehicles, drivers and scheduled trips.', '/solutions/chauffeur-services'],
+              ['Corporate transport', 'Support organization-level transport operations and administrative reporting.', '/solutions/corporate-transport'],
+            ] as const).map(([title, text, href]) => (<Link key={title} href={href} className="group block rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:ring-emerald-300"><h3 className="font-bold text-slate-950 group-hover:text-emerald-700">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{text}</p></Link>))}</div>
           </div>
         </section>
 
@@ -174,7 +152,7 @@ export default function HomePage() {
 
         <section className="mx-auto max-w-[1180px] px-5 pb-20"><div className="rounded-3xl bg-slate-950 px-6 py-12 text-center text-white md:px-12"><h2 className="text-3xl font-bold tracking-tight">Put your fleet operations in one place.</h2><p className="mx-auto mt-4 max-w-xl text-slate-300">Schedule a Travora product demonstration and see how the platform fits your vehicles, drivers and transport workflows.</p><a href={demoUrl} className="mt-7 inline-block rounded-lg bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-400">Book a Demo</a></div></section>
       </main>
-      <Footer />
+      <MarketingFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
@@ -182,8 +160,7 @@ export default function HomePage() {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         description: 'Fleet operations management software for tour operators, charter businesses and chauffeur services.',
-        publisher: { '@type': 'Organization', name: 'Anything Ventures', url: 'https://www.anythingventures.in' },
-        offers: { '@type': 'Offer', availability: 'https://schema.org/PreOrder' }
+        publisher: { '@type': 'Organization', name: 'Anything Ventures', url: 'https://travora.anythingventures.in' }
       }) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org',
