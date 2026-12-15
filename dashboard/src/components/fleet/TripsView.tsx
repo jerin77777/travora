@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import type { TripTour } from '@/types/fleet';
 import { MarkerPin01, Plus, Edit02, Trash01 } from '@untitledui/icons';
-import { Plane } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge, type BadgeColor } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
@@ -73,11 +72,6 @@ export function TripsView({
                   <Badge color="gray" size="sm">
                     {tour.clientType}
                   </Badge>
-                  {tour.flightNo && (
-                    <Badge color="purple" size="sm" icon={<Plane className="h-3 w-3" />}>
-                      {tour.flightNo}
-                    </Badge>
-                  )}
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">{tour.title}</h3>
                 <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">

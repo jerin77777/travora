@@ -119,7 +119,11 @@ export interface TripTour {
   vehiclePlate: string;
   driverName: string;
   pickupLocation: string;
+  pickupLat?: number;
+  pickupLng?: number;
   dropoffLocation: string;
+  dropoffLat?: number;
+  dropoffLng?: number;
   startTime: string;
   endTime: string;
   status: 'Scheduled' | 'In Progress' | 'Completed' | 'Pending Driver';
@@ -149,6 +153,9 @@ export interface FuelLog {
   totalCost: number;
   odometer: number;
   station: string;
+  status?: 'Pending Approval' | 'Approved' | 'Rejected' | string;
+  billFileName?: string;
+  billDataUrl?: string;
 }
 
 export interface TripFeedback {

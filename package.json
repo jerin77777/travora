@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "setup": "node scripts/seed-runner.js",
+    "setup:app": "node scripts/setup-app.js",
     "telemetry": "node scripts/telemetry-server.js",
     "deploy": "pnpm --dir dashboard run deploy",
     "build:dashboard": "pnpm --dir dashboard run build"

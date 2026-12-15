@@ -7,6 +7,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
+import { LocationSearchInput, type GeoCoordinates } from '@/components/fleet/LocationSearchInput';
+import { TripRoutePreviewMap } from '@/components/fleet/TripRoutePreviewMap';
 
 interface AddTripModalProps {
   isOpen: boolean;
@@ -45,11 +47,12 @@ export function AddTripModal({
   const [vehiclePlate, setVehiclePlate] = useState('');
   const [driverName, setDriverName] = useState('');
   const [pickupLocation, setPickupLocation] = useState('');
+  const [pickupCoords, setPickupCoords] = useState<GeoCoordinates | null>(null);
   const [dropoffLocation, setDropoffLocation] = useState('');
+  const [dropoffCoords, setDropoffCoords] = useState<GeoCoordinates | null>(null);
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('17:00');
   const [status, setStatus] = useState<TripTour['status']>('Scheduled');
-  const [flightNo, setFlightNo] = useState('');
   const [customers, setCustomers] = useState<TripCustomer[]>([{ name: '', phone: '' }]);
 
   const allClientTypes = useMemo(
@@ -93,19 +96,21 @@ export function AddTripModal({
       vehiclePlate: vehiclePlate || 'Pending Vehicle',
       driverName: driverName || 'Pending Driver',
       pickupLocation: pickupLocation.trim(),
+      ...(pickupCoords ? { pickupLat: pickupCoords.lat, pickupLng: pickupCoords.lng } : {}),
       dropoffLocation: dropoffLocation.trim(),
+      ...(dropoffCoords ? { dropoffLat: dropoffCoords.lat, dropoffLng: dropoffCoords.lng } : {}),
       startTime,
       endTime,
       status,
-      flightNo: flightNo.trim() || undefined,
       customers: validCustomers,
     });
 
     setTitle('');
     setGuestName('');
     setPickupLocation('');
+    setPickupCoords(null);
     setDropoffLocation('');
-    setFlightNo('');
+    setDropoffCoords(null);
     setCustomers([{ name: '', phone: '' }]);
     onClose();
   };
@@ -159,26 +164,48 @@ export function AddTripModal({
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
+          <LocationSearchInput
             label="Pickup Location"
-            placeholder="e.g. Munich Airport Terminal 2"
+            placeholder="Search pickup city, airport, or address..."
             value={pickupLocation}
-            onChange={(e) => setPickupLocation(e.target.value)}
+            coordinates={pickupCoords}
+            onChangeText={(text) => {
+              setPickupLocation(text);
+              setPickupCoords(null);
+            }}
+            onSelectLocation={(label, coords) => {
+              setPickupLocation(label);
+              setPickupCoords(coords);
+            }}
             required
           />
-          <Input
+          <LocationSearchInput
             label="Dropoff Location"
-            placeholder="e.g. Hotel Vier Jahreszeiten"
+            placeholder="Search dropoff city, hotel, or landmark..."
             value={dropoffLocation}
-            onChange={(e) => setDropoffLocation(e.target.value)}
+            coordinates={dropoffCoords}
+            onChangeText={(text) => {
+              setDropoffLocation(text);
+              setDropoffCoords(null);
+            }}
+            onSelectLocation={(label, coords) => {
+              setDropoffLocation(label);
+              setDropoffCoords(coords);
+            }}
             required
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <TripRoutePreviewMap
+          pickupLabel={pickupLocation}
+          dropoffLabel={dropoffLocation}
+          pickupCoords={pickupCoords}
+          dropoffCoords={dropoffCoords}
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Input label="Start Time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
           <Input label="End Time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
-          <Input label="Flight No (Optional)" placeholder="LH 2034" value={flightNo} onChange={(e) => setFlightNo(e.target.value)} />
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Status</label>
             <select
@@ -277,7 +304,7 @@ export function AddTripModal({
             Cancel
           </Button>
           <Button type="submit" color="primary">
-            Schedule & Notify Driver
+            Schedule
           </Button>
         </div>
       </form>

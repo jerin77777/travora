@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import type { Driver, Vehicle, DriverIdDocument } from '@/types/fleet';
-import { UserPlus01, SearchLg, File02, Eye, RefreshCw01, Edit02, Trash01 } from '@untitledui/icons';
+import { UserPlus01, SearchLg, File02, Eye, RefreshCw01, Edit02, Trash01, Download01 } from '@untitledui/icons';
 import { Button } from '@/components/ui/Button';
 import { Badge, type BadgeColor } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
@@ -119,14 +119,24 @@ export function DriversView({
           )}
         </div>
 
-        <Button
-          color="primary"
-          size="md"
-          iconLeading={<UserPlus01 className="h-4 w-4" />}
-          onPress={onOpenAddDriverModal}
-        >
-          Onboard Driver
-        </Button>
+        <div className="flex items-center gap-2.5">
+          <a
+            href="/downloads/travora-driver-app.apk"
+            download="Travora-Driver-App.apk"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Download01 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+            Download App
+          </a>
+          <Button
+            color="primary"
+            size="md"
+            iconLeading={<UserPlus01 className="h-4 w-4" />}
+            onPress={onOpenAddDriverModal}
+          >
+            Onboard Driver
+          </Button>
+        </div>
       </div>
 
       {/* Driver Cards Grid */}

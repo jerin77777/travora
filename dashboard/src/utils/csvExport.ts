@@ -58,7 +58,6 @@ export function exportTripReportsCsv(trips: TripTour[], filename?: string): void
     'Scheduled Start',
     'Scheduled End',
     'Trip Status',
-    'Flight Number',
     'Customer Contact'
   ];
 
@@ -80,7 +79,6 @@ export function exportTripReportsCsv(trips: TripTour[], filename?: string): void
       sanitizeCell(t.startTime),
       sanitizeCell(t.endTime),
       sanitizeCell(t.status),
-      sanitizeCell(t.flightNo || 'N/A'),
       sanitizeCell(contactInfo)
     ].join(',');
   });

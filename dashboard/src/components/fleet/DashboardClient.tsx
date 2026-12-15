@@ -60,6 +60,7 @@ import {
   addTourToFirestore,
   updateTourInFirestore,
   deleteTourFromFirestore,
+  updateFuelLogInFirestore,
   addFeedbackToFirestore,
   sendDriverFCMv1TripNotification,
   addCustomTypeToFirestore,
@@ -739,7 +740,22 @@ export function DashboardClient() {
             />
           )}
 
-          {currentTab === 'fuel' && <FuelCostsView fuelLogs={orgFuelLogs} />}
+          {currentTab === 'fuel' && (
+            <FuelCostsView
+              fuelLogs={orgFuelLogs}
+              onUpdateFuelStatus={async (fuelLogId, status) => {
+                setFuelLogs((prev) =>
+                  prev.map((f) => (f.id === fuelLogId ? { ...f, status } : f))
+                );
+                try {
+                  await updateFuelLogInFirestore(fuelLogId, { status });
+                  showToast(`Fuel Receipt ${status}`, `Updated fuel log ${fuelLogId} to ${status}`);
+                } catch {
+                  showToast(`Fuel Receipt ${status}`, `Updated local fuel log status to ${status}`);
+                }
+              }}
+            />
+          )}
 
           {currentTab === 'reports' && (
             <ReportsView

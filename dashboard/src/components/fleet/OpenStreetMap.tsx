@@ -104,8 +104,19 @@ export function OpenStreetMap({
       }
     });
 
-    if (markers.length === 1) {
-      map.setView([markers[0].lat, markers[0].lng], zoom);
+    if (polyline.length > 1) {
+      map.fitBounds(L.latLngBounds(polyline), {
+        padding: [44, 44],
+        maxZoom: 14,
+        animate: true,
+      });
+    } else if (markers.length > 1) {
+      map.fitBounds(
+        L.latLngBounds(markers.map((m) => [m.lat, m.lng] as [number, number])),
+        { padding: [44, 44], maxZoom: 14, animate: true }
+      );
+    } else if (markers.length === 1) {
+      map.setView([markers[0].lat, markers[0].lng], zoom, { animate: true });
     }
   }, [markers, polyline, zoom, onMarkerClick]);
 

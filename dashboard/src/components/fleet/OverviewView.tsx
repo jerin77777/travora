@@ -3,11 +3,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import type { Vehicle, TripTour, Driver } from '@/types/fleet';
-import { Truck01, Users01, TrendUp01, Compass01, Plus, Phone01 } from '@untitledui/icons';
+import { Truck01, Users01, TrendUp01, Compass01, Plus } from '@untitledui/icons';
 import { MetricCard } from '@/components/ui/MetricCard';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { DriverAppModal } from './DriverAppModal';
 
 const OpenStreetMap = dynamic(
   () => import('./OpenStreetMap').then((mod) => mod.OpenStreetMap),
@@ -44,21 +43,132 @@ export function OverviewView({
   const activePercentage = totalFleet > 0 ? Math.round((activeVehicles.length / totalFleet) * 100) : 0;
 
   const [selectedTourId, setSelectedTourId] = useState<string | null>(() => {
-    const firstActive = tours.find((t) => t.status === 'In Progress');
+    const firstActive = tours.find((t) => t.status === 'In Progress') || tours[0];
     return firstActive ? firstActive.id : null;
   });
 
   useEffect(() => {
     if (!selectedTourId && tours.length > 0) {
-      const firstActive = tours.find((t) => t.status === 'In Progress');
+      const firstActive = tours.find((t) => t.status === 'In Progress') || tours[0];
       if (firstActive) setSelectedTourId(firstActive.id);
     }
   }, [tours, selectedTourId]);
 
-  const [isDriverAppModalOpen, setIsDriverAppModalOpen] = useState(false);
+  const selectedTour = useMemo(
+    () => tours.find((t) => t.id === selectedTourId) || null,
+    [tours, selectedTourId]
+  );
+
+  const [selectedRoute, setSelectedRoute] = useState<{
+    pickup: [number, number] | null;
+    dropoff: [number, number] | null;
+    polyline: [number, number][];
+    distanceKm?: number;
+    durationMin?: number;
+  }>({ pickup: null, dropoff: null, polyline: [] });
+
+  useEffect(() => {
+    if (!selectedTour) {
+      setSelectedRoute({ pickup: null, dropoff: null, polyline: [] });
+      return;
+    }
+
+    let cancelled = false;
+
+    const geocode = async (query: string): Promise<[number, number] | null> => {
+      const q = query.trim();
+      if (!q) return null;
+      try {
+        const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`);
+        if (res.ok) {
+          const data = (await res.json()) as {
+            features?: Array<{ geometry?: { coordinates?: [number, number] } }>;
+          };
+          const coords = data.features?.[0]?.geometry?.coordinates;
+          if (coords && coords.length >= 2) return [coords[1], coords[0]];
+        }
+      } catch {
+        // fallback below
+      }
+      try {
+        const nomRes = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`
+        );
+        if (nomRes.ok) {
+          const nomData = (await nomRes.json()) as Array<{ lat: string; lon: string }>;
+          if (nomData[0]) return [Number(nomData[0].lat), Number(nomData[0].lon)];
+        }
+      } catch {
+        // ignore
+      }
+      return null;
+    };
+
+    const loadRoute = async () => {
+      const pickup: [number, number] | null =
+        selectedTour.pickupLat != null && selectedTour.pickupLng != null
+          ? [selectedTour.pickupLat, selectedTour.pickupLng]
+          : await geocode(selectedTour.pickupLocation);
+
+      const dropoff: [number, number] | null =
+        selectedTour.dropoffLat != null && selectedTour.dropoffLng != null
+          ? [selectedTour.dropoffLat, selectedTour.dropoffLng]
+          : await geocode(selectedTour.dropoffLocation);
+
+      if (cancelled) return;
+
+      if (!pickup && !dropoff) {
+        setSelectedRoute({ pickup: null, dropoff: null, polyline: [] });
+        return;
+      }
+
+      if (pickup && dropoff) {
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${pickup[1]},${pickup[0]};${dropoff[1]},${dropoff[0]}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = (await res.json()) as {
+              routes?: Array<{
+                distance: number;
+                duration: number;
+                geometry?: { coordinates?: [number, number][] };
+              }>;
+            };
+            const route = data.routes?.[0];
+            if (route && !cancelled) {
+              const pts = (route.geometry?.coordinates || []).map(
+                ([lng, lat]) => [lat, lng] as [number, number]
+              );
+              setSelectedRoute({
+                pickup,
+                dropoff,
+                polyline: pts.length > 1 ? pts : [pickup, dropoff],
+                distanceKm: route.distance / 1000,
+                durationMin: Math.round(route.duration / 60),
+              });
+              return;
+            }
+          }
+        } catch {
+          // fallback to straight line
+        }
+        if (!cancelled) {
+          setSelectedRoute({ pickup, dropoff, polyline: [pickup, dropoff] });
+        }
+        return;
+      }
+
+      setSelectedRoute({ pickup, dropoff, polyline: [] });
+    };
+
+    loadRoute();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedTour]);
 
   const mapMarkers = useMemo(() => {
-    return vehicles.map((v, idx) => {
+    const vehicleMarkers = vehicles.map((v, idx) => {
       const locKey = Object.keys(CITY_COORDS).find((c) =>
         v.currentLocation?.toLowerCase().includes(c.toLowerCase())
       );
@@ -74,7 +184,30 @@ export function OverviewView({
         status: v.status,
       };
     });
-  }, [vehicles]);
+
+    if (selectedTour && selectedRoute.pickup) {
+      vehicleMarkers.push({
+        id: `pickup-${selectedTour.id}`,
+        lat: selectedRoute.pickup[0],
+        lng: selectedRoute.pickup[1],
+        label: `Pickup: ${selectedTour.pickupLocation}`,
+        sublabel: `${selectedTour.tripCode} • ${selectedTour.startTime}`,
+        status: 'Active',
+      });
+    }
+    if (selectedTour && selectedRoute.dropoff) {
+      vehicleMarkers.push({
+        id: `dropoff-${selectedTour.id}`,
+        lat: selectedRoute.dropoff[0],
+        lng: selectedRoute.dropoff[1],
+        label: `Dropoff: ${selectedTour.dropoffLocation}`,
+        sublabel: `${selectedTour.tripCode} • ${selectedTour.endTime}`,
+        status: 'Unavailable',
+      });
+    }
+
+    return vehicleMarkers;
+  }, [vehicles, selectedTour, selectedRoute]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -127,18 +260,16 @@ export function OverviewView({
                 Live Fleet Telemetry Map
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Real-time OpenStreetMap positioning across active routes
+                {selectedTour
+                  ? `${selectedTour.tripCode}: ${selectedTour.pickupLocation} → ${selectedTour.dropoffLocation}${
+                      selectedRoute.distanceKm != null
+                        ? ` (${selectedRoute.distanceKm.toFixed(1)} km • ~${selectedRoute.durationMin} min)`
+                        : ''
+                    }`
+                  : 'Real-time OpenStreetMap positioning across active routes'}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                color="secondary"
-                size="sm"
-                iconLeading={<Phone01 className="h-3.5 w-3.5" />}
-                onPress={() => setIsDriverAppModalOpen(true)}
-              >
-                Driver Mobile App
-              </Button>
               <Button
                 color="primary"
                 size="sm"
@@ -152,6 +283,7 @@ export function OverviewView({
 
           <OpenStreetMap
             markers={mapMarkers}
+            polyline={selectedRoute.polyline}
             height="360px"
             onMarkerClick={(id) => {
               const found = vehicles.find((v) => v.id === id);
@@ -215,11 +347,6 @@ export function OverviewView({
           </div>
         </div>
       </div>
-
-      <DriverAppModal
-        isOpen={isDriverAppModalOpen}
-        onClose={() => setIsDriverAppModalOpen(false)}
-      />
     </div>
   );
 }

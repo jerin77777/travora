@@ -352,6 +352,11 @@ export async function deleteTourFromFirestore(tourId: string) {
   await deleteDoc(docRef);
 }
 
+export async function updateFuelLogInFirestore(fuelLogId: string, updates: Partial<FuelLog>) {
+  const docRef = doc(db, 'fuelLogs', fuelLogId);
+  await updateDoc(docRef, stripUndefined(updates as Record<string, unknown>));
+}
+
 /**
  * Dispatches a high-priority trip assignment notification to the driver using Firebase Cloud Messaging API (V1)
  * Standard endpoint: https://fcm.googleapis.com/v1/projects/{project_id}/messages:send
@@ -427,24 +432,28 @@ export async function sendDriverFCMv1TripNotification(
     console.warn('Firestore driver notification sync log:', err);
   }
 
-  // 2. Post to FCM v1 REST API endpoint
-  const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
+  // 2. Post to server-side FCM v1 API route (which signs OAuth2 Bearer token via service account)
+  let remoteMessageId = `projects/${projectId}/messages/fcm-${Date.now()}`;
   try {
-    await fetch(fcmEndpoint, {
+    const res = await fetch('/api/fcm/send', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(fcmPayload)
-    }).catch(() => null);
+      body: JSON.stringify({ fcmPayload }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { messageId?: string };
+      if (data.messageId) remoteMessageId = data.messageId;
+    }
   } catch {
     // Network or mock offline safety
   }
 
   return {
     success: true,
-    messageId: `projects/${projectId}/messages/fcm-${Date.now()}`,
-    fcmPayload
+    messageId: remoteMessageId,
+    fcmPayload,
   };
 }
 

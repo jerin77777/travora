@@ -7,6 +7,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
+import { LocationSearchInput, type GeoCoordinates } from '@/components/fleet/LocationSearchInput';
+import { TripRoutePreviewMap } from '@/components/fleet/TripRoutePreviewMap';
 
 interface EditTripModalProps {
   tour: TripTour | null;
@@ -37,11 +39,12 @@ export function EditTripModal({
   const [vehiclePlate, setVehiclePlate] = useState('');
   const [driverName, setDriverName] = useState('');
   const [pickupLocation, setPickupLocation] = useState('');
+  const [pickupCoords, setPickupCoords] = useState<GeoCoordinates | null>(null);
   const [dropoffLocation, setDropoffLocation] = useState('');
+  const [dropoffCoords, setDropoffCoords] = useState<GeoCoordinates | null>(null);
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [status, setStatus] = useState<TripTour['status']>('Scheduled');
-  const [flightNo, setFlightNo] = useState('');
 
   useEffect(() => {
     if (!tour) return;
@@ -53,11 +56,20 @@ export function EditTripModal({
     setVehiclePlate(tour.vehiclePlate === 'Pending Vehicle' ? '' : tour.vehiclePlate || '');
     setDriverName(tour.driverName === 'Pending Driver' ? '' : tour.driverName || '');
     setPickupLocation(tour.pickupLocation || '');
+    setPickupCoords(
+      tour.pickupLat != null && tour.pickupLng != null
+        ? { lat: tour.pickupLat, lng: tour.pickupLng }
+        : null
+    );
     setDropoffLocation(tour.dropoffLocation || '');
+    setDropoffCoords(
+      tour.dropoffLat != null && tour.dropoffLng != null
+        ? { lat: tour.dropoffLat, lng: tour.dropoffLng }
+        : null
+    );
     setStartTime(tour.startTime || '');
     setEndTime(tour.endTime || '');
     setStatus(tour.status || 'Scheduled');
-    setFlightNo(tour.flightNo || '');
   }, [tour]);
 
   const allClientTypes = useMemo(
@@ -80,11 +92,12 @@ export function EditTripModal({
       vehiclePlate: vehiclePlate || 'Pending Vehicle',
       driverName: driverName || 'Pending Driver',
       pickupLocation: pickupLocation.trim(),
+      ...(pickupCoords ? { pickupLat: pickupCoords.lat, pickupLng: pickupCoords.lng } : {}),
       dropoffLocation: dropoffLocation.trim(),
+      ...(dropoffCoords ? { dropoffLat: dropoffCoords.lat, dropoffLng: dropoffCoords.lng } : {}),
       startTime,
       endTime,
       status,
-      flightNo: flightNo.trim() || undefined,
     });
     onClose();
   };
@@ -141,24 +154,48 @@ export function EditTripModal({
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
+          <LocationSearchInput
             label="Pickup Location"
+            placeholder="Search pickup city, airport, or address..."
             value={pickupLocation}
-            onChange={(e) => setPickupLocation(e.target.value)}
+            coordinates={pickupCoords}
+            onChangeText={(text) => {
+              setPickupLocation(text);
+              setPickupCoords(null);
+            }}
+            onSelectLocation={(label, coords) => {
+              setPickupLocation(label);
+              setPickupCoords(coords);
+            }}
             required
           />
-          <Input
+          <LocationSearchInput
             label="Dropoff Location"
+            placeholder="Search dropoff city, hotel, or landmark..."
             value={dropoffLocation}
-            onChange={(e) => setDropoffLocation(e.target.value)}
+            coordinates={dropoffCoords}
+            onChangeText={(text) => {
+              setDropoffLocation(text);
+              setDropoffCoords(null);
+            }}
+            onSelectLocation={(label, coords) => {
+              setDropoffLocation(label);
+              setDropoffCoords(coords);
+            }}
             required
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <TripRoutePreviewMap
+          pickupLabel={pickupLocation}
+          dropoffLabel={dropoffLocation}
+          pickupCoords={pickupCoords}
+          dropoffCoords={dropoffCoords}
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Input label="Start Time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
           <Input label="End Time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
-          <Input label="Flight No (Optional)" value={flightNo} onChange={(e) => setFlightNo(e.target.value)} />
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Status</label>
             <select
